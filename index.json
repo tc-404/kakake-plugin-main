@@ -243,17 +243,17 @@
     },
     {
       "title": "今日运势",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "plugin_id": "GF-plugin-fortune",
       "name": "tc-404",
       "type": "官方",
-      "min_kakake": "0.6.9",
+      "min_kakake": "0.7.0",
       "homepage": "https://github.com/tc-404/kakake-plugin-main",
       "summary": "QQ 官方机器人原生 GF 插件：发送「今日运势」生成专属今日状态卡片，配趣味科普解读，支持换一个与按素材真实像素获取原图。",
       "description": "QQ 官方机器人原生 GF 插件（GF-plugin-fortune），纯原生官方车道，全部消息以官方 Markdown（msg_type=2）输出，卡片图片走官方素材上传通道，无需公网图床、代理或双生协议。私聊或群聊发送「今日运势」或 /jrys 即可生成 720×1280 的今日状态卡片，配 60 条趣味科普文案（状态标签、七星彩色等级、一句话签语、趣味科普解读），解读引用腺苷竞争、蔡格尼克效应、峰终定律、婴儿图式等概念且措辞克制。每天同一用户结果固定，由日期与用户标识共同决定；/jrys换一个 强制重抽并写入当日记录，再查今日运势返回重抽后的那张；/jrys原图 取当日这一签的无损原图。卡片用 sharp 动态渲染，高度按内容自适应，淡色/深色两套配色（深色方案保留给背景 10、13、18、20、22），双层高斯模糊阴影，头像三级兜底并圆形裁剪，内置 25 张背景图（png/jpg 混排）自动轮转，横版背景按六宫格叠放避开主体。底部挂三个原生指令按钮（今日运势所有人可点；换一个、获取原图在群聊中仅触发用户可点），均为 type=2 指令按钮且不自动发送，点击只填入输入框。获取原图改走富媒体文件接口（POST /v2/groups/{group_openid}/files 或 /v2/users/{openid}/files，file_type=1、base64 file_data），按 msg_type=7 普通图片消息发送，首选 PNG 无损，被拒自动降级同分辨率高质量 JPEG；竖版最多 1738×3090，横版最多 3840×2160。素材上传严格按 prepare → PUT 预签名地址 → complete → Markdown 引用四步，按 md5 缓存链接避免重复占用配额；Markdown 使用原生 *** 分割线。换一个时若上一张卡片在 115 秒内发送会静默撤回。sharp 依赖优先使用 data/runtime-deps，其次项目根 node_modules。",
       "tags": ["工具", "娱乐", "官方"],
-      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/444/GF-plugin-fortune.zip",
-      "sha256": "d7e754ac9457fea8bc8fcf941180bd94a12ece3006cbd40aeedf90a1024e876f"
+      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/666/GF-plugin-fortune.zip",
+      "sha256": "8160fff9c57fabd83866e179227224acf7f9be7227fad38720c5410717806785"
     },
     {
       "title": "KOOK演示插件",
@@ -313,7 +313,7 @@
     },
     {
       "title": "GitHub 仓库解析",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "plugin_id": "GF-plugin-github",
       "name": "tc-404",
       "type": "官方",
@@ -322,8 +322,8 @@
       "summary": "QQ 官方机器人插件：群里发 GitHub 仓库链接，解析并用 Sharp 渲染荣誉墙风格卡片图，Token 读取 kakake 自带 GitHub 授权，无后台、不保存 Token。",
       "description": "QQ 官方机器人插件（GF- 轨）：群消息里发 GitHub 仓库链接，机器人解析该仓库并用 Sharp 渲染一张“荣誉墙”风格图片回群。识别 https://github.com/owner/repo，兼容省略协议、/issues、/tree/main、.git 结尾；同条消息多个链接只处理第一个，60 秒去重，解析失败只写日志不提示用户。输出优先富 Markdown（msg_type=2）：图片置顶 + 蓝色 LaTeX 大标题 + 最多 200 字简介引用，指标只在卡片图里展示。PNG 先上传官方素材库拿 qqbot-media:// 链接，失败自动回退富媒体 msg_type=7，全程官方接口不用第三方图床。插件没有后台、不保存 Token，唯一来源是 kakake 自带的 data/github-auth.json；没有 Token 时不发任何 GitHub 请求、不给用户发消息，只写日志。卡片数据全部来自 GitHub 官方 REST API（仓库信息、Stars、分支、关注、Forks、发布版、下载次数、贡献者、Languages、Issue 追踪、License/Topics/Open Issues/更新时间），任一子接口失败只影响对应项，不影响主卡片渲染。视觉为纯白底 + 电光蓝 #0070F3 + 等宽字体，无渐变、无 emoji、无阴影；贡献者荣誉墙固定 7 行 × 26 列，最多 181 个头像，超出最后一格显示 +N；画布固定宽 1800、高度自适应，SVG 以 144 DPI 渲染为 2 倍 PNG。Sharp 复用宿主 data/runtime-deps，头像统一旋正转 sRGB，合成报错自动降级为无头像渲染。",
       "tags": ["工具", "GitHub", "官方"],
-      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/555/GF-plugin-github-0.1.0.zip",
-      "sha256": "cc508d776a897f4521da90aca36885c8c89823639c6c14c5e9f034013e224ce3"
+      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/666/GF-plugin-github-0.1.1.zip",
+      "sha256": "b0610210acb6a7897b759f9d751265c41438d3e502b8339572cc1b198da70e58"
     }
   ]
 }
