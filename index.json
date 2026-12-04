@@ -324,6 +324,19 @@
       "tags": ["工具", "GitHub", "官方"],
       "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/666/GF-plugin-github-0.1.1.zip",
       "sha256": "b0610210acb6a7897b759f9d751265c41438d3e502b8339572cc1b198da70e58"
+    },
+    {
+      "title": "群卫士 + SCP Site-19 文字终端模拟器",
+      "version": "0.6.0",
+      "plugin_id": "GF-plugin-group-guardian",
+      "name": "123451554566666",
+      "type": "官方",
+      "min_kakake": "0.6.9",
+      "homepage": "https://github.com/123451554566666/123451554566666",
+      "summary": "QQ官方机器人GF插件：群管理、算术验证、签到积分、管理员兑换、视频解析，以及独立的SCP Site-19纯文字终端模拟。",
+      "tags": ["群管理", "签到", "视频解析", "SCP", "文字终端"],
+      "download": "*",
+      "sha256": "*"
     }
   ]
 }
