@@ -335,8 +335,8 @@
       "homepage": "https://github.com/123451554566666/123451554566666",
       "summary": "QQ官方机器人GF插件：群管理、算术验证、签到积分、管理员兑换、视频解析，以及独立的SCP Site-19纯文字终端模拟。",
       "tags": ["群管理", "签到", "视频解析", "SCP", "文字终端"],
-      "download": "*",
-      "sha256": "*"
+      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/777/GF-plugin-group-guardian-v0.6.0.zip",
+      "sha256": "705a66d33095d4030d7640d40544805a24400b7be982aaae1e0357757dfd6416"
     }
   ]
 }
