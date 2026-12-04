@@ -324,6 +324,20 @@
       "tags": ["工具", "GitHub", "官方"],
       "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/666/GF-plugin-github-0.1.1.zip",
       "sha256": "b0610210acb6a7897b759f9d751265c41438d3e502b8339572cc1b198da70e58"
+    },
+    {
+      "title": "ai插件官方机器人版本",
+      "version": "1.0.0",
+      "plugin_id": "GF-plugin-mkai",
+      "name": "MangFluff",
+      "type": "官方",
+      "min_kakake": "0.6.9",
+      "homepage": "https://github.com/tc-404/kakake-plugin-main",
+      "summary": "句号的野鸡AI改版为官方机器人插件",
+      "description": "句号的野鸡AI改版为官方机器人插件",
+      "tags": ["工具", "GitHub", "官方"],
+      "download": "https://github.com/Mangfluff/GF-plugin-mkai/releases/download/v1.6.0-gf.1/GF-plugin-mkai.zip",
+      "sha256": "46a3f85aa7fd41458899dd4eaf0ac3517394b08f0728910971e0ff6826f357f2"
     }
   ]
 }
