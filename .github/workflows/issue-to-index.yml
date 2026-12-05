@@ -86,7 +86,12 @@ jobs:
             --title "${PLUGIN_ID} ${VERSION}" \
             --notes "由已审核 Issue #${{ github.event.issue.number }} 自动生成"
           URL=$(gh release view "$TAG" --repo "$REPO" \
-            --json assets --jq '.assets[0].browserDownloadUrl')
+            --json assets --jq '.assets[0].browserDownloadUrl' 2>/dev/null || true)
+          echo "Release 资产直链: ${URL:-<空>}"
+          if [ -z "$URL" ]; then
+            echo "::error::Release $TAG 创建成功但没拿到 zip 资产直链，中止同步"
+            exit 1
+          fi
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: Apply to index.json
@@ -102,7 +107,7 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           s = json.load(open(os.environ['SYNC_SUMMARY_FILE'], encoding='utf-8'))
-          for k in ('title', 'plugin_id', 'name', 'is_update'):
+          for k in ('title', 'plugin_id', 'name', 'is_update', 'type'):
               print(f'{k}={s[k]}')
           PY
 
@@ -124,18 +129,18 @@ jobs:
             - 作者 `name` = **@${{ steps.apply.outputs.name }}** —— 取自本 Issue 发起者，更新时已校验为原作者。请确认这是正确归属。
             - `plugin_id` = **${{ steps.apply.outputs.plugin_id }}** —— 请确认与插件包内 `plugin.json` 一致。
             - 操作类型：${{ steps.apply.outputs.is_update == 'True' && '更新已有条目' || '新增条目' }}
-            - `type` 是否正确（默认填 `其他`）、`summary` 是否合适。
+            - `type` = **${{ steps.apply.outputs.type }}** —— 按 `plugin_id` 前缀自动识别（更新时保留维护者原设定）。请确认是否与实际载体一致。
+            - `min_kakake` —— 已由作者填写并校验格式，请确认与实际最低版本要求一致。
+            - `download` —— 正常为本仓库 Release 直链；若显示作者外链，说明 Release 上传失败已回退，请人工确认该链可用。
+            - `summary` 是否合适。
           commit-message: "chore: sync plugin data from issue #${{ github.event.issue.number }}"
           labels: 自动同步
 
-      - name: Comment and reset label
+      - name: Reset label
         if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh issue comment ${{ github.event.issue.number }} \
-            --repo "${{ github.repository }}" \
-            --body "已生成同步 PR，请查看并核对后合并。确认无误后可关闭本 Issue。"
           gh issue edit ${{ github.event.issue.number }} \
             --repo "${{ github.repository }}" \
             --remove-label approved
@@ -150,7 +155,7 @@ jobs:
           CONFLICT_FILE: ${{ runner.temp }}/conflict.json
         run: |
           {
-            echo "自动同步失败。本次未改动 index.json。"
+            echo "你的插件没能成功上传插件市场。本次未改动 index.json。"
             if [ -f "$CONFLICT_FILE" ]; then
               echo ""
               echo "**冲突详情**："

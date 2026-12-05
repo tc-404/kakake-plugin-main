@@ -133,11 +133,13 @@ kakake-plugin-main/
 2. 读取 zip 里的 `plugin.json` 拿到 `plugin_id`，计算 SHA-256；
 3. 在本仓库新建版本化 Release 并上传该 zip；
 4. 把 Release 直链和上述字段写进 `index.json`，并自动开一个 PR；
-5. 移除 `approved` 标签、给 Issue 加 `synced` 标签并留言。
+5. 移除 `approved` 标签、给 Issue 加 `synced` 标签。你合并 PR 后，机器人会自动到原 Issue 留言「已成功上传插件市场」。
 
 > 插件包超过 25MB 传不了 Issue 附件时，投稿表单提供「下载链接」备选通道，机器人会从该链接抓取；同样在提交瞬间存成快照。
 
-维护者只需要在 PR 里**核对四项**再合并：作者 `name`（取自 Issue 发起者，已高亮）、`type`（默认填 `其他`）、`plugin_id`、`summary`。
+**投稿者只会收到两类通知**：创建 Issue 时 GitHub 自动发的确认邮件，以及最终的成功 / 失败留言。中间的抓取、开 PR 等步骤不再重复留言，避免刷屏。
+
+维护者只需要在 PR 里**核对四项**再合并：作者 `name`（取自 Issue 发起者，已高亮）、`type`（按 `plugin_id` 前缀自动识别，已高亮）、`plugin_id`、`summary`。
 
 **归属规则**（脚本自动拦截，拦下就转人工，不会写进 `index.json`）：
 

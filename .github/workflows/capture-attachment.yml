@@ -61,15 +61,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-      - name: Comment success
-        if: steps.check.outputs.yes == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh issue comment ${{ github.event.issue.number }} \
-            --repo "${{ github.repository }}" \
-            --body "已抓取并留存本次提交的插件包。审核期间即使原始附件链接失效，也不影响后续自动收录，无需重传。"
-
+      # 抓取成功时不留言：GitHub 已在投稿者创建 Issue 时发过确认邮件，
+      # 中间态（已抓取 / 已生成 PR）不再重复通知，只保留成功 / 失败两条终态。
       - name: Comment failure
         if: failure() && steps.check.outputs.yes == 'true'
         env:
@@ -77,4 +70,4 @@ jobs:
         run: |
           gh issue comment ${{ github.event.issue.number }} \
             --repo "${{ github.repository }}" \
-            --body "自动抓取插件包失败。请检查：① zip 已作为附件上传，或在「zip 下载链接」填了可访问直链；② 附件不超过 25MB，超过请改用下载链接。修正后请编辑本 Issue，或联系维护者人工处理。"
+            --body "你的插件没能成功上传插件市场：自动抓取插件包失败。请检查 ① zip 已作为附件上传，或在「zip 下载链接」填了可访问直链；② 附件不超过 25MB，超过请改用下载链接。修正后编辑本 Issue 或联系维护者。"

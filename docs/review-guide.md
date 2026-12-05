@@ -91,7 +91,7 @@ flowchart TD
 
 编辑仓库根目录 `index.json`（字段含义见 [`index-format.md`](./index-format.md)）：
 
-**Issue 投稿**：由维护者手动在 `plugins` 数组追加一条：`title`（插件展示名）、`plugin_id`（核对插件包 `plugin.json` 的 `name`，用于已安装/更新判断）、`download`（上一步确认过的可访问直链）、`sha256`（算出的校验值；链接内容会变时必填）、`type`（`野生/官方/微信/双生/扩展/Telegram/KOOK/其他` 选一个）、`name`（投稿 Issue 提交者的 GitHub 用户名，页面上就能看到，真实防冒充）、`min_kakake`（可选，最低咔咔珂版本）。星数、更新时间、图标都不用填——后端自动处理。
+**Issue 投稿**：由维护者手动在 `plugins` 数组追加一条：`title`（插件展示名）、`plugin_id`（核对插件包 `plugin.json` 的 `name`，用于已安装/更新判断）、`download`（上一步确认过的可访问直链）、`sha256`（算出的校验值；链接内容会变时必填）、`type`（按 `plugin_id` 前缀自动识别，见 [`index-format.md`](./index-format.md#type-取值)，不确定就手动改）、`name`（投稿 Issue 提交者的 GitHub 用户名，页面上就能看到，真实防冒充）、`min_kakake`（必填，最低咔咔珂版本，如 `0.6.11`）。星数、更新时间、图标都不用填——后端自动处理。
 
 **PR 投稿**：作者已改好 `index.json`，维护者在 **Files changed** 审查，确认 `download` 是可访问且内容一致的直链，核对 `name` 与 PR 提交者一致、`plugin_id` 与插件包 `name` 一致、`type` 填得对，然后 **Merge**。
 

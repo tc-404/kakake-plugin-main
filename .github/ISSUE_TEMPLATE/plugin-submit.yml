@@ -1,5 +1,5 @@
 name: 插件投稿
-description: 填 3 项 + 上传 zip，即可投稿新插件
+description: 填 4 项 + 上传 zip，即可投稿新插件
 title: "[投稿] "
 labels: ["投稿"]
 body:
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ## 插件投稿
-        填 **3 项必填**，再用下面两种方式之一提供插件包：**拖入 zip 附件** 或 **填写下载链接**。
+        填 **4 项必填**，再用下面两种方式之一提供插件包：**拖入 zip 附件** 或 **填写下载链接**。
 
         > 商店的下载链接由维护者自动写好；图标用你的 GitHub 头像，都不用你填。
 
@@ -35,6 +35,15 @@ body:
       label: 一句话简介（必填）
       description: 列表卡片上展示，一句话说清插件干什么。
       placeholder: 如 综合娱乐和群管插件
+    validations:
+      required: true
+
+  - type: input
+    id: min-kakake
+    attributes:
+      label: 最低咔咔珂版本（必填）
+      description: 插件能正常运行所需的最低咔咔珂版本。用户版本低于它时安装前会提示。
+      placeholder: 如 0.6.11
     validations:
       required: true
 

@@ -127,6 +127,24 @@ def read_plugin_id(zip_path: Path) -> str:
     return ""
 
 
+def detect_type(plugin_id: str) -> str:
+    """按 plugin_id 前缀推断插件类型。
+
+    index.json 现有 25 条完全符合此映射，无例外。前缀取自第一个 `-` 之前，
+    大小写不敏感。识别不了返回「其他」，仍由维护者在 PR 里最终核对。
+    """
+    prefix = plugin_id.split("-", 1)[0].upper()
+    return {
+        "GF": "官方",
+        "WX": "微信",
+        "TG": "Telegram",
+        "SS": "KOOK",
+        "SSSX": "双生",
+        "KZ": "扩展",
+        "KAKAKE": "野生",
+    }.get(prefix, "其他")
+
+
 def cmd_prepare(args: argparse.Namespace) -> None:
     body = Path(args.body).read_text(encoding="utf-8")
     fields = parse_issue_body(body)
@@ -138,6 +156,7 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     summary = field(fields, "一句话简介", "简介")
     description = field(fields, "详细说明")
     homepage = field(fields, "源码仓库")
+    min_kakake = field(fields, "最低咔咔珂版本", "最低版本", "min_kakake")
     tags_raw = field(fields, "标签")
     tags = [
         tag.strip() for tag in re.split(r"[,，]", tags_raw) if tag.strip()
@@ -147,6 +166,13 @@ def cmd_prepare(args: argparse.Namespace) -> None:
         sys.exit("ERROR: Issue 中未解析到插件名")
     if not version:
         sys.exit("ERROR: Issue 中未解析到版本号")
+    if not min_kakake:
+        sys.exit("ERROR: Issue 中未解析到「最低咔咔珂版本」，这是必填项（如 0.6.11）")
+    if not re.fullmatch(r"\d+(?:\.\d+){1,3}", min_kakake):
+        sys.exit(f"ERROR: 最低咔咔珂版本格式不对: {min_kakake}，应形如 0.6.11")
+
+    # 记录 Issue 里作者给的来源链接，作为 Release 直链拿不到时的兜底。
+    source_url = find_download_url(fields, body)
 
     zip_path = Path(args.zip) if args.zip else Path("submitted-plugin.zip")
     if args.zip:
@@ -174,7 +200,10 @@ def cmd_prepare(args: argparse.Namespace) -> None:
         "description": description,
         "tags": tags,
         "homepage": homepage,
+        "min_kakake": min_kakake,
         "update_notes": notes,
+        "type": detect_type(plugin_id),
+        "source_url": source_url,
         "sha256": sha256_file(zip_path),
         "is_update": is_update,
         "zip_path": str(zip_path),
@@ -228,7 +257,7 @@ def cmd_apply(args: argparse.Namespace) -> None:
         "version": meta["version"],
         "plugin_id": meta["plugin_id"],
         "name": meta["name"],
-        "type": "其他",
+        "type": meta.get("type") or "其他",
     }
     for key in (
         "min_kakake", "homepage", "summary", "description",
@@ -236,9 +265,21 @@ def cmd_apply(args: argparse.Namespace) -> None:
     ):
         if meta.get(key):
             entry[key] = meta[key]
-    entry["download"] = args.download
+    # download 绝不能写空串：优先 Release 直链，回退到 Issue 来源外链，
+    # 两者都没有就整步失败，不往 index.json 里塞一个装不了的条目。
+    release_url = (args.download or "").strip()
+    source_url = (meta.get("source_url") or "").strip()
+    download_url = release_url or source_url
+    if not download_url:
+        write_conflict(
+            "无法确定下载链接：Release 直链为空，且 Issue 里也没有来源外链。"
+            "请检查 zip 是否成功上传到 Release，或手动补 download 后处理。"
+        )
+        sys.exit("ERROR: download 为空，已中止写入，未改动 index.json")
+    entry["download"] = download_url
     entry["sha256"] = meta["sha256"]
 
+    final_type = entry["type"]
     if meta["is_update"]:
         for index, existing in enumerate(plugins):
             if (
@@ -258,9 +299,18 @@ def cmd_apply(args: argparse.Namespace) -> None:
                     sys.exit("ERROR: " + detail)
                 merged = dict(existing)
                 merged.update(entry)
-                # type / min_kakake 由维护者先前核定，更新时保留
-                merged["type"] = existing.get("type", "其他")
-                if existing.get("min_kakake"):
+                # type: 维护者手动核定过的值优先保留；原来是「其他」但本次
+                # 识别出具体类型则顺手修正（修掉早期写死「其他」的历史数据）。
+                old_type = existing.get("type", "其他")
+                new_type = entry.get("type", "其他")
+                merged["type"] = (
+                    new_type if old_type in ("", "其他") and new_type != "其他"
+                    else old_type
+                )
+                final_type = merged["type"]
+                # min_kakake 现在由表单必填提供，merged.update(entry) 已写入新值。
+                # 老 Issue 没这个字段时保留原值，避免误删。
+                if not merged.get("min_kakake") and existing.get("min_kakake"):
                     merged["min_kakake"] = existing["min_kakake"]
                 plugins[index] = merged
                 break
@@ -295,6 +345,7 @@ def cmd_apply(args: argparse.Namespace) -> None:
         "plugin_id": meta["plugin_id"],
         "name": meta["name"],
         "is_update": meta["is_update"],
+        "type": final_type,
     }
     Path(os.environ.get("SYNC_SUMMARY_FILE", "sync-summary.json")).write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
