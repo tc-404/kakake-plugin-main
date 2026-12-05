@@ -85,7 +85,7 @@ flowchart TD
 
 ## 第三步：更新 index.json
 
-> **Issue 投稿走自动同步**：代码审完后，直接给 Issue 打 `approved` 标签，Action 会自动建 Release、算 SHA-256、写入 `index.json` 并开 PR。你只需在 PR 里核对作者 `name`/`type`/`plugin_id`/`summary` 后合并。下面的手工步骤留给 PR 投稿或自动同步失败的兜底情况。
+> **Issue 投稿走自动同步**：代码审完后，直接给 Issue 打 `approved` 标签，Action 会自动建 Release、算 SHA-256、写入 `index.json` 并**直接提交到 `main`**（kakake 读的就是 main 的 raw 直链，提交即生效），然后在原 Issue 留言「已成功上传插件市场」。**没有合并前的复核窗口**——打标签前请务必核对作者 `name`/`type`/`plugin_id`/`summary`。下面的手工步骤留给 PR 投稿或自动同步失败的兜底情况。
 >
 > **归属校验**：脚本会自动拒绝重复 `title`/`plugin_id` 的新增，以及非原作者提交的更新；冲突详情会贴在 Issue 留言里。确需跨作者转交时，只能手工改 `index.json` 的 `name`。
 
@@ -109,7 +109,7 @@ flowchart TD
 
 ## 第四步：验证上线
 
-1. 提交 / 合并 `index.json` 后，等 GitHub raw 缓存刷新（通常几十秒到几分钟）。
+1. `index.json` 进入 `main` 后（手工提交 / 合并 PR / 自动同步均可），等 GitHub raw 缓存刷新（通常几十秒到几分钟）。
 2. 咔咔珂控制台「资源」页点**刷新**（后端列表缓存 TTL 约 1 分钟，或带 `?refresh=1`）。
 3. 确认新插件出现、图标（作者 GitHub 头像）可显示、点安装能下载并成功导入。
 4. 有问题回到对应步骤修正。

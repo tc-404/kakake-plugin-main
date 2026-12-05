@@ -85,7 +85,8 @@ kakake-plugin-main/
     │   ├── plugin-submit.yml          # 「新插件投稿」Issue 表单
     │   └── plugin-update.yml          # 「插件更新」Issue 表单
     ├── workflows/
-    │   └── issue-to-index.yml         # 审核通过后自动同步的 Action
+    │   ├── capture-attachment.yml     # Issue 创建时抓取并留存 zip 快照
+    │   └── issue-to-index.yml         # 审核通过后自动同步到 main 的 Action
     ├── scripts/
     │   └── issue_to_index.py          # 上述 Action 的解析/写入脚本
     └── PULL_REQUEST_TEMPLATE.md       # PR 模板
@@ -127,26 +128,26 @@ kakake-plugin-main/
 
 **Issue 一创建**，机器人会立刻把 zip 下载下来存成 Actions artifact（保留 90 天），连表单数据一起锁成快照。审核期间原始附件链接失效、作者事后改动 Issue，都不影响收录。
 
-审核通过后，给 Issue 打上 `approved` 标签，GitHub Action 会自动完成下面所有事，**不用手动编辑 `index.json`**：
+审核通过后，给 Issue 打上 `approved` 标签，GitHub Action 会自动完成下面所有事，**不用手动编辑 `index.json`，也不用合并 PR**：
 
 1. 优先从 artifact 取回创建时抓取的 zip 和表单数据；找不到才回退到从 Issue 正文现下载（老 Issue / artifact 过期）；
 2. 读取 zip 里的 `plugin.json` 拿到 `plugin_id`，计算 SHA-256；
 3. 在本仓库新建版本化 Release 并上传该 zip；
-4. 把 Release 直链和上述字段写进 `index.json`，并自动开一个 PR；
-5. 移除 `approved` 标签、给 Issue 加 `synced` 标签。你合并 PR 后，机器人会自动到原 Issue 留言「已成功上传插件市场」。
+4. 把 Release 直链和上述字段写进 `index.json`，**直接提交到 `main` 分支**（kakake 后端拉的就是 main 的 raw 直链，提交即生效）；
+5. 移除 `approved` 标签、给 Issue 加 `synced` 标签，并到原 Issue 留言「已成功上传插件市场」。
 
 > 插件包超过 25MB 传不了 Issue 附件时，投稿表单提供「下载链接」备选通道，机器人会从该链接抓取；同样在提交瞬间存成快照。
 
-**投稿者只会收到两类通知**：创建 Issue 时 GitHub 自动发的确认邮件，以及最终的成功 / 失败留言。中间的抓取、开 PR 等步骤不再重复留言，避免刷屏。
+**投稿者只会收到两类通知**：创建 Issue 时 GitHub 自动发的确认邮件，以及最终的成功 / 失败留言。中间的抓取、写库等步骤不再重复留言，避免刷屏。
 
-维护者只需要在 PR 里**核对四项**再合并：作者 `name`（取自 Issue 发起者，已高亮）、`type`（按 `plugin_id` 前缀自动识别，已高亮）、`plugin_id`、`summary`。
+**注意**：打 `approved` 前就要把好关——`type`（按 `plugin_id` 前缀自动识别）、`plugin_id`、`summary`、作者 `name`（取自 Issue 发起者）都会随标签直接进 `main`，没有合并前的复核窗口。发现填错，提交后立刻改 `index.json` 并考虑 Revert 那次提交。
 
 **归属规则**（脚本自动拦截，拦下就转人工，不会写进 `index.json`）：
 
 - 新增时 `title` 或 `plugin_id` 已存在 → 拒绝，提示改用更新投稿。同名插件不会重复入库。
 - 更新时 Issue 发起者不是 `index.json` 里记录的作者 → 拒绝。要转交维护权，由维护者手动改 `name` 后自行调整条目。
 
-**前提**：仓库 Settings → Actions → General 里，把 Workflow permissions 设为 **Read and write**，并勾选 **Allow GitHub Actions to create and approve pull requests**；先在 Issues → Labels 建好 `approved` 和 `synced` 两个标签。这些都是一次性设置。
+**前提**：仓库 Settings → Actions → General 里，把 Workflow permissions 设为 **Read and write**；先在 Issues → Labels 建好 `approved` 和 `synced` 两个标签。这些都是一次性设置。之前为开 PR 勾的 **Allow GitHub Actions to create and approve pull requests** 现在用不到了，留着也无害。
 
 失败时 Action 会留言说明，且**不会改动 `index.json`**——此时转人工处理即可。同一时间只允许一个同步任务运行，避免多人同时审核时写冲突。
 

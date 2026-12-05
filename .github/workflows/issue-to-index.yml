@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
   issues: write
   actions: read
 
@@ -19,8 +18,10 @@ jobs:
     if: github.event.label.name == 'approved'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -111,30 +112,32 @@ jobs:
               print(f'{k}={s[k]}')
           PY
 
-      - name: Create pull request
-        uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          # 只提交 index.json，避免把 issue_body.md / meta.json / zip 等临时文件带进 PR
-          add-paths: index.json
-          branch: auto/issue-${{ github.event.issue.number }}
-          title: "[自动] 同步 Issue #${{ github.event.issue.number }} 到 index.json"
-          body: |
-            由 `approved` 标签触发，数据来自 Issue #${{ github.event.issue.number }}。
+      - name: Commit and push to main
+        env:
+          ISSUE_NUM: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 只提交 index.json，避免把 issue_body.md / meta.json / zip 等临时文件带进去
+          git add index.json
+          if git diff --cached --quiet; then
+            echo "::error::index.json 没有实际改动，中止（可能已同步过）"
+            exit 1
+          fi
+          git commit -m "chore: sync plugin data from issue #${ISSUE_NUM}"
+          git pull --rebase origin main
+          git push origin main
 
-            已自动完成：表单字段解析、zip 下载、plugin.json 校验、SHA-256 计算、Release 上传、index.json 条目写入。
-
-            **合并前请人工核对（归属已高亮）**：
-
-            - 作者 `name` = **@${{ steps.apply.outputs.name }}** —— 取自本 Issue 发起者，更新时已校验为原作者。请确认这是正确归属。
-            - `plugin_id` = **${{ steps.apply.outputs.plugin_id }}** —— 请确认与插件包内 `plugin.json` 一致。
-            - 操作类型：${{ steps.apply.outputs.is_update == 'True' && '更新已有条目' || '新增条目' }}
-            - `type` = **${{ steps.apply.outputs.type }}** —— 按 `plugin_id` 前缀自动识别（更新时保留维护者原设定）。请确认是否与实际载体一致。
-            - `min_kakake` —— 已由作者填写并校验格式，请确认与实际最低版本要求一致。
-            - `download` —— 正常为本仓库 Release 直链；若显示作者外链，说明 Release 上传失败已回退，请人工确认该链可用。
-            - `summary` 是否合适。
-          commit-message: "chore: sync plugin data from issue #${{ github.event.issue.number }}"
-          labels: 自动同步
+      - name: Comment on success
+        if: success()
+        # 通知失败不影响已提交的 index.json，也不该误触发「上传失败」留言
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} \
+            --repo "${{ github.repository }}" \
+            --body "你的插件已成功上传插件市场，感谢投稿！"
 
       - name: Reset label
         if: success()
