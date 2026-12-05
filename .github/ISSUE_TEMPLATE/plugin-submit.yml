@@ -7,9 +7,9 @@ body:
     attributes:
       value: |
         ## 插件投稿
-        只需填 **3 项必填 + 上传 zip**，选填项留空即可。
+        填 **3 项必填**，再用下面两种方式之一提供插件包：**拖入 zip 附件** 或 **填写下载链接**。
 
-        > 图标、作者名、下载链接都不用你填，商店自动处理或由维护者确认。
+        > 商店的下载链接由维护者自动写好；图标用你的 GitHub 头像，都不用你填。
 
   - type: input
     id: plugin-title
@@ -41,10 +41,15 @@ body:
   - type: upload
     id: plugin-zip
     attributes:
-      label: 插件 zip（必填）
-      description: 把 zip 拖进来上传。包内需有 plugin.json / package.json 和可读源码。
-    validations:
-      required: true
+      label: 插件 zip · 方式一：拖入附件（二选一）
+      description: 把 zip 拖进来上传，单文件上限 25MB。包内需有 plugin.json / package.json 和可读源码。超过 25MB 请改用下面的下载链接。
+
+  - type: input
+    id: download-url
+    attributes:
+      label: 插件 zip · 方式二：下载链接（二选一）
+      description: 超过 25MB 传不了附件时，把 zip 放到你的仓库 Release 或其他直链，把地址贴在这里。链接要长期可访问，内容会变请通知维护者重算 SHA-256。
+      placeholder: https://github.com/用户名/项目/releases/download/v1.0.0/plugin.zip
 
   - type: input
     id: tags

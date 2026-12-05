@@ -125,14 +125,17 @@ kakake-plugin-main/
 
 ## 自动同步机制（维护者）
 
+**Issue 一创建**，机器人会立刻把 zip 下载下来存成 Actions artifact（保留 90 天），连表单数据一起锁成快照。审核期间原始附件链接失效、作者事后改动 Issue，都不影响收录。
+
 审核通过后，给 Issue 打上 `approved` 标签，GitHub Action 会自动完成下面所有事，**不用手动编辑 `index.json`**：
 
-1. 解析 Issue 表单里的插件名、版本、简介、标签、源码仓库等信息；
-2. 下载投稿者上传的 zip，读取里面的 `plugin.json` 拿到 `plugin_id`；
-3. 计算 zip 的 SHA-256；
-4. 在本仓库新建版本化 Release 并上传该 zip；
-5. 把 Release 直链和上述字段写进 `index.json`，并自动开一个 PR；
-6. 移除 `approved` 标签、给 Issue 加 `synced` 标签并留言。
+1. 优先从 artifact 取回创建时抓取的 zip 和表单数据；找不到才回退到从 Issue 正文现下载（老 Issue / artifact 过期）；
+2. 读取 zip 里的 `plugin.json` 拿到 `plugin_id`，计算 SHA-256；
+3. 在本仓库新建版本化 Release 并上传该 zip；
+4. 把 Release 直链和上述字段写进 `index.json`，并自动开一个 PR；
+5. 移除 `approved` 标签、给 Issue 加 `synced` 标签并留言。
+
+> 插件包超过 25MB 传不了 Issue 附件时，投稿表单提供「下载链接」备选通道，机器人会从该链接抓取；同样在提交瞬间存成快照。
 
 维护者只需要在 PR 里**核对四项**再合并：作者 `name`（取自 Issue 发起者，已高亮）、`type`（默认填 `其他`）、`plugin_id`、`summary`。
 

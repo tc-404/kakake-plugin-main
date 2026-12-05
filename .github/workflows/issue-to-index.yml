@@ -8,6 +8,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: read
 
 concurrency:
   group: issue-to-index
@@ -31,16 +32,40 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: printf '%s' "$ISSUE_BODY" > issue_body.md
 
+      # Issue 创建时已把 zip + meta 存成 artifact，这里优先取回。
+      # 找不到才回退到从 Issue 正文的附件链接现下载（老 Issue / artifact 过期）。
+      - name: Restore captured zip
+        id: restore
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: capture-attachment.yml
+          name: plugin-issue-${{ github.event.issue.number }}
+          path: captured
+          search_artifacts: true
+          check_artifacts: true
+          if_no_artifact_found: warn
+
       - name: Prepare entry (parse form, download zip, hash)
         id: prepare
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python .github/scripts/issue_to_index.py prepare \
-            --body issue_body.md \
-            --author "${{ github.event.issue.user.login }}" \
-            --out meta.json \
-            --token "$GH_TOKEN"
+          if [ -f captured/submitted-plugin.zip ]; then
+            echo "使用 Issue 提交时抓取的插件包快照（原附件链接可能已失效）"
+            python .github/scripts/issue_to_index.py prepare \
+              --body issue_body.md \
+              --author "${{ github.event.issue.user.login }}" \
+              --out meta.json \
+              --zip captured/submitted-plugin.zip
+          else
+            echo "未找到快照，回退到从 Issue 正文下载"
+            python .github/scripts/issue_to_index.py prepare \
+              --body issue_body.md \
+              --author "${{ github.event.issue.user.login }}" \
+              --out meta.json \
+              --token "$GH_TOKEN"
+          fi
 
       - name: Create release and upload zip
         id: release

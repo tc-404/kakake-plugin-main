@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ## 插件更新
-        只需填 **4 项 + 上传新版 zip**。维护者会重新审核新版代码。
+        填 **4 项必填**，再用下面两种方式之一提供新版插件包：**拖入 zip 附件** 或 **填写下载链接**。维护者会重新审核新版代码。
 
   - type: input
     id: plugin-title
@@ -39,10 +39,15 @@ body:
   - type: upload
     id: plugin-zip
     attributes:
-      label: 新版插件 zip（必填）
-      description: 把新版 zip 拖进来上传。
-    validations:
-      required: true
+      label: 新版插件 zip · 方式一：拖入附件（二选一）
+      description: 把新版 zip 拖进来上传，单文件上限 25MB。超过 25MB 请改用下面的下载链接。
+
+  - type: input
+    id: download-url
+    attributes:
+      label: 新版插件 zip · 方式二：下载链接（二选一）
+      description: 超过 25MB 传不了附件时，把 zip 放到你的仓库 Release 或其他直链，把地址贴在这里。链接要长期可访问，内容会变请通知维护者重算 SHA-256。
+      placeholder: https://github.com/用户名/项目/releases/download/v2.0.0/plugin.zip
 
   - type: textarea
     id: update-notes

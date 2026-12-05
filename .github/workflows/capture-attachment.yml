@@ -1,0 +1,80 @@
+name: 抓取 Issue 插件包
+
+# Issue 一创建就立刻下载 zip 并存入 Actions artifact（保留 90 天）。
+# 审核时从 artifact 取，彻底不依赖 Issue 附件的原始链接是否还活着。
+# 顺带把附件内容锁成快照：作者事后编辑 Issue 也换不掉已审核的包。
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Save issue body
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: printf '%s' "$ISSUE_BODY" > issue_body.md
+
+      # 不是投稿表单的普通 Issue 直接跳过，不去下载、也不留言。
+      - name: Check submission form
+        id: check
+        run: |
+          if grep -q '^### 插件名' issue_body.md; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download zip and parse form
+        if: steps.check.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python .github/scripts/issue_to_index.py prepare \
+            --body issue_body.md \
+            --author "${{ github.event.issue.user.login }}" \
+            --out meta.json \
+            --token "$GH_TOKEN"
+
+      - name: Save to artifact
+        if: steps.check.outputs.yes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-issue-${{ github.event.issue.number }}
+          path: |
+            submitted-plugin.zip
+            meta.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Comment success
+        if: steps.check.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} \
+            --repo "${{ github.repository }}" \
+            --body "已抓取并留存本次提交的插件包。审核期间即使原始附件链接失效，也不影响后续自动收录，无需重传。"
+
+      - name: Comment failure
+        if: failure() && steps.check.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} \
+            --repo "${{ github.repository }}" \
+            --body "自动抓取插件包失败。请检查：① zip 已作为附件上传，或在「zip 下载链接」填了可访问直链；② 附件不超过 25MB，超过请改用下载链接。修正后请编辑本 Issue，或联系维护者人工处理。"

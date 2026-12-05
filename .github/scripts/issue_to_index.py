@@ -68,6 +68,28 @@ def find_zip_url(body: str) -> str:
     return match.group(0) if match else ""
 
 
+def find_download_url(fields: dict, body: str) -> str:
+    """优先用表单里的「zip 下载链接」（大文件通道），否则回退到附件链接。
+
+    外链可能不带 .zip 后缀（对象存储签名 URL 等），所以直接读字段全文，
+    再从中抽出第一个 URL；附件链接沿用原来的 .zip 匹配规则。
+    """
+    # 字段标签是「插件 zip · 方式二：下载链接（二选一）」，用包含匹配而非前缀。
+    explicit = ""
+    for key, value in fields.items():
+        if "下载链接" in key:
+            explicit = value
+            break
+    if explicit:
+        match = re.search(r"\[[^\]]*\]\((https?://[^)]+)\)", explicit)
+        if match:
+            return match.group(1)
+        match = re.search(r"https?://[^\s)]+", explicit)
+        if match:
+            return match.group(0)
+    return find_zip_url(body)
+
+
 def download(url: str, dest: Path, token: str = "") -> None:
     request = urllib.request.Request(url)
     if token:
@@ -131,9 +153,12 @@ def cmd_prepare(args: argparse.Namespace) -> None:
         if not zip_path.is_file():
             sys.exit(f"ERROR: 本地 zip 不存在: {zip_path}")
     else:
-        url = find_zip_url(body)
+        url = find_download_url(fields, body)
         if not url:
-            sys.exit("ERROR: Issue 中未找到 zip 附件链接")
+            sys.exit(
+                "ERROR: Issue 中未找到 zip 附件链接，且未填写「zip 下载链接」。"
+                "附件单文件上限 25MB，超过请改用下载链接。"
+            )
         download(url, zip_path, args.token)
 
     plugin_id = read_plugin_id(zip_path)
