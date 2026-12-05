@@ -15,6 +15,7 @@
 - [仓库结构](#仓库结构)
 - [我是插件作者，怎么投稿](#我是插件作者怎么投稿)
 - [我是维护者，怎么审核收录](#我是维护者怎么审核收录)
+- [自动同步机制（维护者）](#自动同步机制维护者)
 - [插件更新怎么办](#插件更新怎么办)
 - [安全与免责](#安全与免责)
 - [相关文档](#相关文档)
@@ -83,6 +84,10 @@ kakake-plugin-main/
     ├── ISSUE_TEMPLATE/
     │   ├── plugin-submit.yml          # 「新插件投稿」Issue 表单
     │   └── plugin-update.yml          # 「插件更新」Issue 表单
+    ├── workflows/
+    │   └── issue-to-index.yml         # 审核通过后自动同步的 Action
+    ├── scripts/
+    │   └── issue_to_index.py          # 上述 Action 的解析/写入脚本
     └── PULL_REQUEST_TEMPLATE.md       # PR 模板
 ```
 
@@ -113,6 +118,32 @@ kakake-plugin-main/
 2. 确认 `download` 直链长期可访问、内容就是审核过的那个 zip。可转存到本商店仓库 Release，也可用作者提供的稳定直链。
 3. 把直链填进 `index.json` 的 `download`；`name` 填投稿者的 GitHub 用户名（图标即用其头像），`type` 按插件形态选（`野生/官方/微信/双生/扩展/Telegram/KOOK/其他`）。星数、更新时间由后端调 API 自动获取。
 4. 提交 `index.json` 改动（PR 投稿则直接改 PR 后合并）。
+
+> 第 2–4 步可以交给自动同步机制完成，见下节。代码审阅（第 1 步）**必须人工做**，不要自动化。
+
+---
+
+## 自动同步机制（维护者）
+
+审核通过后，给 Issue 打上 `approved` 标签，GitHub Action 会自动完成下面所有事，**不用手动编辑 `index.json`**：
+
+1. 解析 Issue 表单里的插件名、版本、简介、标签、源码仓库等信息；
+2. 下载投稿者上传的 zip，读取里面的 `plugin.json` 拿到 `plugin_id`；
+3. 计算 zip 的 SHA-256；
+4. 在本仓库新建版本化 Release 并上传该 zip；
+5. 把 Release 直链和上述字段写进 `index.json`，并自动开一个 PR；
+6. 移除 `approved` 标签、给 Issue 加 `synced` 标签并留言。
+
+维护者只需要在 PR 里**核对四项**再合并：作者 `name`（取自 Issue 发起者，已高亮）、`type`（默认填 `其他`）、`plugin_id`、`summary`。
+
+**归属规则**（脚本自动拦截，拦下就转人工，不会写进 `index.json`）：
+
+- 新增时 `title` 或 `plugin_id` 已存在 → 拒绝，提示改用更新投稿。同名插件不会重复入库。
+- 更新时 Issue 发起者不是 `index.json` 里记录的作者 → 拒绝。要转交维护权，由维护者手动改 `name` 后自行调整条目。
+
+**前提**：仓库 Settings → Actions → General 里，把 Workflow permissions 设为 **Read and write**，并勾选 **Allow GitHub Actions to create and approve pull requests**；先在 Issues → Labels 建好 `approved` 和 `synced` 两个标签。这些都是一次性设置。
+
+失败时 Action 会留言说明，且**不会改动 `index.json`**——此时转人工处理即可。同一时间只允许一个同步任务运行，避免多人同时审核时写冲突。
 
 ---
 

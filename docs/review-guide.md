@@ -85,6 +85,10 @@ flowchart TD
 
 ## 第三步：更新 index.json
 
+> **Issue 投稿走自动同步**：代码审完后，直接给 Issue 打 `approved` 标签，Action 会自动建 Release、算 SHA-256、写入 `index.json` 并开 PR。你只需在 PR 里核对作者 `name`/`type`/`plugin_id`/`summary` 后合并。下面的手工步骤留给 PR 投稿或自动同步失败的兜底情况。
+>
+> **归属校验**：脚本会自动拒绝重复 `title`/`plugin_id` 的新增，以及非原作者提交的更新；冲突详情会贴在 Issue 留言里。确需跨作者转交时，只能手工改 `index.json` 的 `name`。
+
 编辑仓库根目录 `index.json`（字段含义见 [`index-format.md`](./index-format.md)）：
 
 **Issue 投稿**：由维护者手动在 `plugins` 数组追加一条：`title`（插件展示名）、`plugin_id`（核对插件包 `plugin.json` 的 `name`，用于已安装/更新判断）、`download`（上一步确认过的可访问直链）、`sha256`（算出的校验值；链接内容会变时必填）、`type`（`野生/官方/微信/双生/扩展/Telegram/KOOK/其他` 选一个）、`name`（投稿 Issue 提交者的 GitHub 用户名，页面上就能看到，真实防冒充）、`min_kakake`（可选，最低咔咔珂版本）。星数、更新时间、图标都不用填——后端自动处理。

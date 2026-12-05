@@ -1,0 +1,142 @@
+name: 已审核 Issue 同步到 index.json
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: issue-to-index
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Save issue body
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: printf '%s' "$ISSUE_BODY" > issue_body.md
+
+      - name: Prepare entry (parse form, download zip, hash)
+        id: prepare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python .github/scripts/issue_to_index.py prepare \
+            --body issue_body.md \
+            --author "${{ github.event.issue.user.login }}" \
+            --out meta.json \
+            --token "$GH_TOKEN"
+
+      - name: Create release and upload zip
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          ZIP=$(python -c "import json;print(json.load(open('meta.json'))['zip_path'])")
+          PLUGIN_ID=$(python -c "import json;print(json.load(open('meta.json'))['plugin_id'])")
+          VERSION=$(python -c "import json;print(json.load(open('meta.json'))['version'])")
+          TAG="${PLUGIN_ID}-v${VERSION}"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "::error::Release $TAG 已存在，请核对是否重复投稿"
+            exit 1
+          fi
+          gh release create "$TAG" "$ZIP" \
+            --repo "$REPO" \
+            --title "${PLUGIN_ID} ${VERSION}" \
+            --notes "由已审核 Issue #${{ github.event.issue.number }} 自动生成"
+          URL=$(gh release view "$TAG" --repo "$REPO" \
+            --json assets --jq '.assets[0].browserDownloadUrl')
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Apply to index.json
+        id: apply
+        env:
+          DOWNLOAD_URL: ${{ steps.release.outputs.url }}
+          CONFLICT_FILE: ${{ runner.temp }}/conflict.json
+          SYNC_SUMMARY_FILE: ${{ runner.temp }}/sync-summary.json
+        run: |
+          python .github/scripts/issue_to_index.py apply \
+            --meta meta.json \
+            --download "$DOWNLOAD_URL"
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          s = json.load(open(os.environ['SYNC_SUMMARY_FILE'], encoding='utf-8'))
+          for k in ('title', 'plugin_id', 'name', 'is_update'):
+              print(f'{k}={s[k]}')
+          PY
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # 只提交 index.json，避免把 issue_body.md / meta.json / zip 等临时文件带进 PR
+          add-paths: index.json
+          branch: auto/issue-${{ github.event.issue.number }}
+          title: "[自动] 同步 Issue #${{ github.event.issue.number }} 到 index.json"
+          body: |
+            由 `approved` 标签触发，数据来自 Issue #${{ github.event.issue.number }}。
+
+            已自动完成：表单字段解析、zip 下载、plugin.json 校验、SHA-256 计算、Release 上传、index.json 条目写入。
+
+            **合并前请人工核对（归属已高亮）**：
+
+            - 作者 `name` = **@${{ steps.apply.outputs.name }}** —— 取自本 Issue 发起者，更新时已校验为原作者。请确认这是正确归属。
+            - `plugin_id` = **${{ steps.apply.outputs.plugin_id }}** —— 请确认与插件包内 `plugin.json` 一致。
+            - 操作类型：${{ steps.apply.outputs.is_update == 'True' && '更新已有条目' || '新增条目' }}
+            - `type` 是否正确（默认填 `其他`）、`summary` 是否合适。
+          commit-message: "chore: sync plugin data from issue #${{ github.event.issue.number }}"
+          labels: 自动同步
+
+      - name: Comment and reset label
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} \
+            --repo "${{ github.repository }}" \
+            --body "已生成同步 PR，请查看并核对后合并。确认无误后可关闭本 Issue。"
+          gh issue edit ${{ github.event.issue.number }} \
+            --repo "${{ github.repository }}" \
+            --remove-label approved
+          gh issue edit ${{ github.event.issue.number }} \
+            --repo "${{ github.repository }}" \
+            --add-label synced
+
+      - name: Comment on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONFLICT_FILE: ${{ runner.temp }}/conflict.json
+        run: |
+          {
+            echo "自动同步失败。本次未改动 index.json。"
+            if [ -f "$CONFLICT_FILE" ]; then
+              echo ""
+              echo "**冲突详情**："
+              python -c "import json,os;print(json.load(open(os.environ['CONFLICT_FILE'],encoding='utf-8'))['detail'])"
+              echo ""
+              echo "请人工核对后处理：确需跨作者变更，由维护者手动改 index.json 的 name 并自行调整条目。"
+            else
+              echo ""
+              echo "请检查 Issue 表单字段与 zip 附件后重试，或手动处理。"
+            fi
+          } > failure-comment.md
+          gh issue comment ${{ github.event.issue.number }} \
+            --repo "${{ github.repository }}" \
+            --body-file failure-comment.md
