@@ -1,0 +1,72 @@
+name: 插件更新
+description: 填 4 项 + 上传新版 zip，提交插件更新
+title: "[更新] "
+labels: ["更新"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 插件更新
+        只需填 **4 项 + 上传新版 zip**。维护者会重新审核新版代码。
+
+  - type: input
+    id: plugin-title
+    attributes:
+      label: 插件名（必填）
+      description: 已收录的插件名。
+      placeholder: 如 MKbot
+    validations:
+      required: true
+
+  - type: input
+    id: old-version
+    attributes:
+      label: 当前版本（必填）
+      description: 商店里现在的版本号。
+      placeholder: 如 2.3.13
+    validations:
+      required: true
+
+  - type: input
+    id: new-version
+    attributes:
+      label: 新版本（必填）
+      description: 本次发布的版本号，必须比当前版本新。
+      placeholder: 如 2.4.0
+    validations:
+      required: true
+
+  - type: upload
+    id: plugin-zip
+    attributes:
+      label: 新版插件 zip（必填）
+      description: 把新版 zip 拖进来上传。
+    validations:
+      required: true
+
+  - type: textarea
+    id: update-notes
+    attributes:
+      label: 更新说明（必填）
+      description: 这次改了什么、修了什么。
+      placeholder: 如 修复二维码识别失败
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 新版代码仍是可读源码，没有新增混淆或远程执行
+          required: true
+        - label: 包里没有密钥、Token 或隐私信息
+          required: true
+        - label: 版本号比当前版本新，没有复用旧链接覆盖旧文件
+          required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        推荐版本化文件名 / Release，方便回退；若用内容会变的永久链，维护者会在收录时重新计算 `sha256`。

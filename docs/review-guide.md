@@ -2,7 +2,7 @@
 
 本指南面向**仓库维护者（商店主人）**，说明收到投稿后怎么审、怎么把插件正式收录进商店。
 
-> 核心原则：**文字随作者写，代码和文件必须经维护者之手、存于本仓库。** 维护者审的是代码安全与文件来源，不是文案措辞。
+> 核心原则：**文字随作者写，代码与下载文件必须经维护者核验。** 维护者审的是代码安全和下载直链的可用性/内容一致性，不是文案措辞。zip 不强制存于本仓库，但必须保证可访问、下载到的就是审核过的版本。
 
 ---
 
@@ -10,7 +10,7 @@
 
 - [审核总流程](#审核总流程)
 - [第一步：代码安全审阅](#第一步代码安全审阅)
-- [第二步：把文件锁进 Release](#第二步把文件锁进-release)
+- [第二步：确认下载直链](#第二步确认下载直链)
 - [第三步：更新 index.json](#第三步更新-indexjson)
 - [第四步：验证上线](#第四步验证上线)
 - [审核插件更新](#审核插件更新)
@@ -25,8 +25,8 @@
 flowchart TD
     A[收到 Issue / PR] --> B[下载 zip，逐行审代码]
     B -->|有问题| R[拒稿并说明原因]
-    B -->|通过| C[新建 Release，上传 zip<br/>锁住文件来源]
-    C --> D[更新 index.json，填 Release 直链]
+    B -->|通过| C[确认 zip 直链可访问<br/>必要时转存 Release]
+    C --> D[更新 index.json，填可访问直链]
     D --> E[提交 / 合并]
     E --> F[控制台刷新，验证上线]
 ```
@@ -52,9 +52,11 @@ flowchart TD
 
 ---
 
-## 第二步：把 zip 锁进 Release
+## 第二步：确认下载直链
 
-审核通过后，**把插件 zip 转存到本仓库 Release**，从此下载来源在维护者手里，作者无法事后偷换。**不需要处理封面/图标——商店图标自动使用作者的 GitHub 头像。**
+审核通过后，**确认 `download` 直链长期可访问、下载到的就是刚审核过的 zip**。**不需要处理封面/图标——商店图标自动使用作者的 GitHub 头像。**
+
+推荐做法是把 zip 转存到本仓库 Release（来源掌握在维护者手里，作者无法事后偷换）：
 
 1. 仓库右侧 **Releases → Draft a new release**（或 Create a new release）。
 2. **Tag** 用版本化命名，建议：`<插件英文名>-v<版本>`，例如 `weather-v1.0.0`。
@@ -65,11 +67,19 @@ flowchart TD
    ```
    https://github.com/tc-404/kakake-plugin-main/releases/download/weather-v1.0.0/weather-plugin-1.0.0.zip
    ```
-7. （可选）算一下 zip 的 SHA-256 填进 `sha256` 字段，供下载完整性校验：
-   - PowerShell：`(Get-FileHash 插件.zip -Algorithm SHA256).Hash.ToLower()`
-   - Linux/macOS：`sha256sum 插件.zip`
 
-> **不要用作者的原始外链、也不要用作者自己项目仓库的链接**当下载地址；更新时也**不要**复用旧 Release 覆盖文件——每个版本一个独立 Release / 独立文件名。
+也接受作者提供的稳定直链（如作者项目仓库的 Release 直链），但要实际打开验证：
+
+- [ ] 链接无需登录即可下载；
+- [ ] 下载到的 zip 与审核过的文件一致（比对文件名、大小或 SHA-256）；
+- [ ] 链接长期有效，不是临时上传或会过期的地址。
+
+**SHA-256**：算一下 zip 的 SHA-256 填进 `sha256` 字段，供下载完整性校验：
+
+- PowerShell：`(Get-FileHash 插件.zip -Algorithm SHA256).Hash.ToLower()`
+- Linux/macOS：`sha256sum 插件.zip`
+
+> **链接内容会变时必须填 `sha256`**：例如 `releases/latest/download/xxx.zip` 这类永久链，指向的文件会被作者替换。每次内容变更都要重新计算并更新 `sha256`，否则后端校验会拒绝安装。版本化 Release 则每个版本一个独立 Release / 独立文件名，不覆盖旧文件。
 
 ---
 
@@ -77,17 +87,18 @@ flowchart TD
 
 编辑仓库根目录 `index.json`（字段含义见 [`index-format.md`](./index-format.md)）：
 
-**Issue 投稿**：由维护者手动在 `plugins` 数组追加一条：`title`（插件展示名）、`plugin_id`（核对插件包 `plugin.json` 的 `name`，用于已安装/更新判断）、`download`（上一步的 Release 直链）、`sha256`（上一步算出的校验值，可选）、`type`（`野生/官方/微信/其他` 选一个）、`name`（投稿 Issue 提交者的 GitHub 用户名，页面上就能看到，真实防冒充）、`min_kakake`（可选，最低咔咔珂版本）。星数、更新时间、图标都不用填——后端自动处理。
+**Issue 投稿**：由维护者手动在 `plugins` 数组追加一条：`title`（插件展示名）、`plugin_id`（核对插件包 `plugin.json` 的 `name`，用于已安装/更新判断）、`download`（上一步确认过的可访问直链）、`sha256`（算出的校验值；链接内容会变时必填）、`type`（`野生/官方/微信/双生/扩展/Telegram/KOOK/其他` 选一个）、`name`（投稿 Issue 提交者的 GitHub 用户名，页面上就能看到，真实防冒充）、`min_kakake`（可选，最低咔咔珂版本）。星数、更新时间、图标都不用填——后端自动处理。
 
-**PR 投稿**：作者已改好 `index.json`，维护者在 **Files changed** 审查，把 `download` 替换 / 确认为新建 Release 的直链，核对 `name` 与 PR 提交者一致、`plugin_id` 与插件包 `name` 一致、`type` 填得对，然后 **Merge**。
+**PR 投稿**：作者已改好 `index.json`，维护者在 **Files changed** 审查，确认 `download` 是可访问且内容一致的直链，核对 `name` 与 PR 提交者一致、`plugin_id` 与插件包 `name` 一致、`type` 填得对，然后 **Merge**。
 
 务必确认：
 
 - [ ] `title` 已填且不与已有插件重名（展示名）；
 - [ ] `plugin_id` 与插件 `plugin.json` 的 `name` 一致；
-- [ ] `type` 是 `野生/官方/微信/其他` 之一；
+- [ ] `type` 是 `野生/官方/微信/双生/扩展/Telegram/KOOK/其他` 之一；
 - [ ] `name` 填的是真实提交者的 GitHub 用户名；
-- [ ] `download` 是**本商店仓库 Release** 直链（不是作者自有外链、不是作者项目仓库地址）；
+- [ ] `download` 无需登录即可访问，下载到的就是审核过的 zip；
+- [ ] 若 `download` 内容会变（永久链），`sha256` 已填且为当前文件的值；
 - [ ] JSON 语法合法（贴到 JSON 校验器确认）。
 
 ---
@@ -106,15 +117,16 @@ flowchart TD
 更新是**恶意代码最常见的混入时机**，务必与首次一样严格：
 
 1. 收到「插件更新」投稿，**重新完整审阅新版本代码**（不要因是老熟人而放松）。
-2. 新建**新版本 Release**（如 `weather-v1.1.0`），上传新 zip，**保留旧 Release**。
+2. 发布新版本 zip（推荐新建版本化 Release，如 `weather-v1.1.0`，**保留旧 Release**），或确认原永久链已指向审核过的新版本。
 3. 更新 `index.json` 里该插件条目：
    - `version` → 新版本；
    - `update_notes` → 本次更新说明（可选）；
-   - `download` → 新 Release 的 zip 直链。
-   > 更新时间不用改：后端按新 Release 的发布时间自动显示。
+   - `download` → 新版本的 zip 直链（若链接未变但内容变了，保持不变即可）；
+   - `sha256` → **链接内容会变时必须重新计算并填写**。
+   > 更新时间不用改：后端按 `homepage` 仓库的 `pushed_at` 或本仓库 Release 的 `published_at` 自动显示。
 4. 提交并按第四步验证。
 
-> 保留旧 Release 便于回退与追溯；`index.json` 只需指向最新版本。
+> 版本化 Release 便于回退与追溯；`index.json` 只需指向最新版本。
 
 ---
 
@@ -136,7 +148,7 @@ flowchart TD
 - ⛔ 删除 / 破坏文件、越权操作系统。
 - ⛔ 功能与描述严重不符。
 - ⛔ 冒充官方 / 他人插件，或侵犯版权。
-- ⛔ 下载坚持使用作者自有外链或作者项目仓库地址，不肯托管到本商店仓库 Release。
+- ⛔ 下载链接无法访问、需登录鉴权，或实际内容与审核的 zip 不符。
 - ⛔ zip 内夹带密钥、Token 或隐私文件。
 - ⛔ 违法违规内容。
 

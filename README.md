@@ -26,7 +26,7 @@
 | 角色 | 在这里做什么 |
 |------|----------------|
 | **插件作者** | 通过 Issue 或 Pull Request 投稿插件，等维护者审核收录 |
-| **维护者（仓库主人）** | 审核投稿、把 zip 传到 Release、更新 `index.json` |
+| **维护者（仓库主人）** | 审核投稿、确认 zip 下载直链、更新 `index.json` |
 | **普通用户** | 什么都不用来这里做；直接在咔咔珂控制台的「资源」页浏览和安装即可 |
 
 ---
@@ -38,13 +38,13 @@ sequenceDiagram
     autonumber
     actor Author as 插件作者
     participant Maintainer as 维护者
-    participant Repo as 本仓库 (index.json + Release)
+    participant Repo as 本仓库 (index.json + 可选 Release)
     participant Kakake as 咔咔珂控制台
     actor User as 普通用户
 
     Author->>Maintainer: Issue / PR 投稿（插件信息 + zip）
     Maintainer->>Maintainer: 审阅代码，确认安全无恶意
-    Maintainer->>Repo: 上传 zip 到 Release
+    Maintainer->>Repo: 确认 zip 直链可访问（可转存 Release）
     Maintainer->>Repo: 更新 index.json 并提交
     Kakake->>Repo: 定时 / 按需拉取 raw index.json
     Repo-->>Kakake: 返回插件目录
@@ -54,7 +54,7 @@ sequenceDiagram
 
 
 1. **作者投稿** → 提交插件信息（名字、简介、下载 zip 等）。
-2. **维护者审核** → 看代码、把 zip 锁进本仓库 Release。
+2. **维护者审核** → 看代码、确认 zip 直链可访问且内容就是审核过的版本。
 3. **写入 `index.json`** → 商店的「菜单」更新。
 4. **咔咔珂读取** → 后端 `fetch` 本仓库 `index.json` 的原始直链。
 5. **用户安装** → 控制台展示，点击下载 zip 并导入。
@@ -81,13 +81,13 @@ kakake-plugin-main/
 │   └── review-guide.md               # 维护者审核指南
 └── .github/
     ├── ISSUE_TEMPLATE/
-    │   ├── plugin-submit.md           # 「新插件投稿」Issue 模板
-    │   └── plugin-update.md           # 「插件更新」Issue 模板
+    │   ├── plugin-submit.yml          # 「新插件投稿」Issue 表单
+    │   └── plugin-update.yml          # 「插件更新」Issue 表单
     └── PULL_REQUEST_TEMPLATE.md       # PR 模板
 ```
 
 - `index.json` 是唯一被程序读取的文件，**结构必须严格合法**（改动前请对照 [`docs/index-format.md`](./docs/index-format.md)）。
-- 插件的 **zip 文件不放在仓库目录里**，一律放到 **Releases** 的附件（见投稿指南）。
+- 插件的 **zip 文件不放在仓库目录里**，通过下载直链引用（推荐转存到本仓库 Releases，也接受其他长期可访问的稳定直链；见投稿指南）。
 - **不需要上传图标 / 封面**：插件在商店里的图标由咔咔珂后端自动使用作者的 GitHub 头像。
 
 ---
@@ -101,7 +101,7 @@ kakake-plugin-main/
 
 无论哪种方式，都要遵守一条硬规则：
 
-> **插件 zip 必须能被上传到本商店仓库 Release；不接受指向作者自有服务器/图床或作者自己项目仓库的外链。** 图标不用提供——自动使用作者的 GitHub 头像。
+> **插件 zip 的下载直链必须长期可访问、且下载到的是审核过的版本**；不强制上传到本商店仓库 Release，但审核者必须能打开并核验内容。若使用内容会变更的永久链（如 `latest`），更新时必须重新计算并填写 `sha256`。图标不用提供——自动使用作者的 GitHub 头像。
 
 ---
 
@@ -110,8 +110,8 @@ kakake-plugin-main/
 请阅读 **[审核指南 docs/review-guide.md](./docs/review-guide.md)**。核心步骤：
 
 1. 下载投稿者的 zip，**逐行看真实代码**，确认无恶意、无与描述严重不符。
-2. 在本商店仓库 **新建 Release**，把 zip 作为附件上传（锁住文件来源）。
-3. 复制 Release 附件的直链，填进 `index.json` 的 `download`；`name` 填投稿者的 GitHub 用户名（图标即用其头像），`type` 选 `野生/官方/微信/其他`。星数、更新时间由后端调 API 自动获取。
+2. 确认 `download` 直链长期可访问、内容就是审核过的那个 zip。可转存到本商店仓库 Release，也可用作者提供的稳定直链。
+3. 把直链填进 `index.json` 的 `download`；`name` 填投稿者的 GitHub 用户名（图标即用其头像），`type` 按插件形态选（`野生/官方/微信/双生/扩展/Telegram/KOOK/其他`）。星数、更新时间由后端调 API 自动获取。
 4. 提交 `index.json` 改动（PR 投稿则直接改 PR 后合并）。
 
 ---
@@ -122,8 +122,8 @@ kakake-plugin-main/
 
 1. 作者用「插件更新」Issue 模板 / 新 PR 提交新版本信息与新 zip。
 2. 维护者**同样要审新版本代码**（更新往往是恶意代码混入的时机，切勿因是熟人就放松）。
-3. 维护者新建一个**新版本的 Release**（如 `weather-v1.1.0`，不要覆盖旧文件）。
-4. 更新 `index.json` 里该插件的 `version` / `update_notes` / `download` 等字段。
+3. 维护者发布新版本 zip（推荐版本化 Release，不覆盖旧文件），或确认原永久链已指向审核过的新版本。
+4. 更新 `index.json` 里该插件的 `version` / `update_notes` / `download` 等字段；**download 是内容会变的永久链时，必须重新计算 `sha256`**。
 
 详见 [审核指南](./docs/review-guide.md) 与 [投稿指南](./CONTRIBUTING.md)。
 
