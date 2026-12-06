@@ -84,13 +84,14 @@ jobs:
             # tag 已存在：不再直接失败，改为核对已有 zip 与本次审核包是否同一个文件。
             # 一致就复用已有下载链接继续同步；不一致才报错，绝不自动覆盖别人的包。
             echo "Release $TAG 已存在，核对里面 zip 与本次审核包是否一致"
-            EXISTING_URL=$(gh release view "$TAG" --repo "$REPO" \
-              --json assets --jq '.assets[] | select(.name | endswith(".zip")) | .browserDownloadUrl' 2>/dev/null | head -1 || true)
-            if [ -z "$EXISTING_URL" ]; then
-              echo "::error::Release $TAG 已存在但没有 zip 资产，无法复用，请人工处理后重试"
+            # 不用 gh release view --json assets 查资产：CI 环境里该命令取不到资产列表。
+            # 资产名固定为 submitted-plugin.zip（capture-attachment 产物），直接拼直链，curl 下载校验。
+            EXISTING_ASSET=$(basename "$ZIP")
+            EXISTING_URL="https://github.com/$REPO/releases/download/$TAG/$EXISTING_ASSET"
+            if ! curl -fsSL -o existing.zip "$EXISTING_URL"; then
+              echo "::error::Release $TAG 已存在但 zip 资产直链无法访问，无法复用，请人工处理后重试"
               exit 1
             fi
-            curl -fsSL -o existing.zip "$EXISTING_URL"
             ACTUAL_SHA=$(sha256sum existing.zip | cut -d' ' -f1)
             rm -f existing.zip
             if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
