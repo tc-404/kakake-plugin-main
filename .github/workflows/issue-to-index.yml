@@ -105,15 +105,17 @@ jobs:
             exit 0
           fi
 
+          ASSET_NAME=$(basename "$ZIP")
           gh release create "$TAG" "$ZIP" \
             --repo "$REPO" \
             --title "${PLUGIN_ID} ${VERSION}" \
             --notes "由已审核 Issue #${{ github.event.issue.number }} 自动生成"
-          URL=$(gh release view "$TAG" --repo "$REPO" \
-            --json assets --jq '.assets[] | select(.name | endswith(".zip")) | .browserDownloadUrl' 2>/dev/null | head -1 || true)
-          echo "Release 资产直链: ${URL:-<空>}"
-          if [ -z "$URL" ]; then
-            echo "::error::Release $TAG 创建成功但没拿到 zip 资产直链，中止同步"
+          # 不用 gh release view 现查资产：刚创建完 API 有最终一致性延迟，assets 可能暂时为空。
+          # 直链格式是固定的，直接拼出来，再用 curl -f 回读确认资产真的能下载。
+          URL="https://github.com/$REPO/releases/download/$TAG/$ASSET_NAME"
+          echo "Release 资产直链: $URL"
+          if ! curl -fsSL -o /dev/null "$URL"; then
+            echo "::error::Release $TAG 创建成功但 zip 资产直链无法访问，中止同步"
             exit 1
           fi
           echo "url=$URL" >> "$GITHUB_OUTPUT"
