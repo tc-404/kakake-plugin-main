@@ -62,8 +62,8 @@
 | `version` | string | ➖ | 作者 | 版本号，建议语义化如 `1.0.0`。 |
 | `name` | string | ➖ | 维护者 | 作者的 **GitHub 用户名（login）**。用于头像与作者名显示；从投稿 Issue/PR 提交者自动带入。 |
 | `homepage` | string | ➖ | 作者 | 插件源码仓库地址（如 `https://github.com/用户/仓库`）。填了它，后端可**自动获取星数与更新时间**。 |
-| `summary` | string | ➖ | 作者 | 一句话简介，列表卡片展示。 |
-| `description` | string | ➖ | 作者 | 详细说明，可含换行 `\n`。 |
+| `summary` | string | ➖ | 作者 / 插件包 | **预览介绍**，列表卡片展示。投稿表单选填，留空时自动采用插件包 `plugin.json`（或 `package.json`）的 `description`；更新表单留空则保留旧值。 |
+| `description` | string | ➖ | 作者 | **详细介绍**，详情页展示，可含换行 `\n`。**只能由作者在投稿/更新表单里自己填**：投稿时不填就没有该字段；更新时不填则保留旧值。绝不从插件包自动提取。 |
 | `tags` | string[] | ➖ | 作者 | 标签数组，如 `["娱乐","群管"]`。 |
 | `sha256` | string | 条件必填 | 维护者 | 插件 zip 的 SHA-256 校验值（64 位十六进制，小写）。填了后端会在下载后校验完整性，不一致则拒绝安装。**当 `download` 是内容会变更的永久链（如 `latest` 直链）时必须填写，且每次 zip 内容变更都要重新计算。** 见 [如何计算 sha256](#如何计算-sha256)。 |
 | `update_notes` | string | ➖ | 作者 | 本版本更新说明（可选）。 |
@@ -178,7 +178,7 @@
 | `plugin_id` | 已安装匹配 + 版本比对 | 与本地 `PluginItem.id`（=插件 `plugin.json` 的 name）比对，判断「已安装 / 可更新」 |
 | `type` | 类型标签 | 单值，取 `野生/官方/微信/双生/扩展/Telegram/KOOK/其他`，缺省 `其他` |
 | `min_kakake` | 最低版本要求 | 详情展示；低于当前 kakake 版本时提示（默认仍允许安装） |
-| `version` / `summary` / `description` / `tags` / `update_notes` | 同名字段 | 直接映射 |
+| `version` / `summary` / `description` / `tags` / `update_notes` | 同名字段 | 直接映射；`summary` 是预览介绍（列表卡片），`description` 是详细介绍（详情页），两者独立 |
 | `download` | `links.download` | 平铺字段，读取时包成 `links.download` 或直接用 |
 | `sha256` | 下载后完整性校验 | 下载 zip 后算 SHA-256 比对，不一致拒绝安装；留空跳过 |
 | `name` | 头像 + 作者名 | 头像 = `https://github.com/{name}.png`；作者名 = `name`（为空用默认） |

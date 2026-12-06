@@ -9,6 +9,8 @@ body:
         ## 插件更新
         填 **5 项必填**，再用下面两种方式之一提供新版插件包：**拖入 zip 附件** 或 **填写下载链接**。维护者会重新审核新版代码。
 
+        > 两个介绍都是选填：留空就保持商店里现有的内容不变，不会用新版插件包的内容自动覆盖。
+
   - type: input
     id: plugin-title
     attributes:
@@ -66,6 +68,20 @@ body:
       placeholder: 如 修复二维码识别失败
     validations:
       required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: 预览介绍（选填）
+      description: 插件列表卡片上展示。留空则保持商店里现在的预览介绍不变，不会用新版插件包的内容覆盖。
+      placeholder: 留空 = 保持原样
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 详细介绍（选填）
+      description: 插件详情页展示。留空则保持商店里现在的详细介绍不变；只有你自己能改，不会从插件包自动提取。
+      placeholder: 留空 = 保持原样
 
   - type: checkboxes
     id: checklist

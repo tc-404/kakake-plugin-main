@@ -7,9 +7,10 @@ body:
     attributes:
       value: |
         ## 插件投稿
-        填 **4 项必填**，再用下面两种方式之一提供插件包：**拖入 zip 附件** 或 **填写下载链接**。
+        填 **3 项必填**，再用下面两种方式之一提供插件包：**拖入 zip 附件** 或 **填写下载链接**。
 
         > 商店的下载链接由维护者自动写好；图标用你的 GitHub 头像，都不用你填。
+        > 两个介绍都是选填：**预览介绍**留空会自动采用插件包里的 description；**详细介绍**只能你自己填，留空就没有。
 
   - type: input
     id: plugin-title
@@ -32,11 +33,9 @@ body:
   - type: input
     id: summary
     attributes:
-      label: 一句话简介（必填）
-      description: 列表卡片上展示，一句话说清插件干什么。
+      label: 预览介绍（选填）
+      description: 插件列表卡片上展示，一句话说清插件干什么。留空则自动采用插件包 plugin.json 里的 description。
       placeholder: 如 综合娱乐和群管插件
-    validations:
-      required: true
 
   - type: input
     id: min-kakake
@@ -77,8 +76,8 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: 详细说明（选填）
-      description: 功能、指令、用法。
+      label: 详细介绍（选填）
+      description: 插件详情页展示，可写功能、指令、用法。只能你自己填；留空就没有详细介绍，不会从插件包里自动提取。
       placeholder: 功能、支持的指令、使用方法...
 
   - type: checkboxes

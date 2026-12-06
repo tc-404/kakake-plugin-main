@@ -108,23 +108,45 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def read_plugin_id(zip_path: Path) -> str:
-    """从 zip 内 plugin.json 的 name（或 id）字段读取插件标识。"""
+def read_plugin_meta(zip_path: Path) -> tuple[str, str]:
+    """从 zip 内 plugin.json（或 package.json）读插件标识与自带简介。
+
+    返回 (plugin_id, plugin_description)。
+    - plugin_id 取 name / id，只用于标识与类型识别；
+    - plugin_description 取 description，只用于「新投稿」的预览介绍兜底。
+      详细介绍（description 字段）绝不从插件包自动提取，只能作者自己填。
+    """
     with zipfile.ZipFile(zip_path) as archive:
         candidates = [
             name for name in archive.namelist()
-            if name.endswith("plugin.json") and not name.endswith("/")
+            if name.endswith(("plugin.json", "package.json"))
+            and not name.endswith("/")
         ]
-        candidates.sort(key=lambda name: name.count("/"))
+        # 同层级下 plugin.json 优先于 package.json；层级浅的优先。
+        candidates.sort(
+            key=lambda name: (
+                name.count("/"),
+                0 if name.endswith("plugin.json") else 1,
+            )
+        )
+        plugin_id = ""
+        plugin_description = ""
         for name in candidates:
             try:
                 data = json.loads(archive.read(name))
             except (UnicodeDecodeError, json.JSONDecodeError):
                 continue
-            plugin_id = data.get("name") or data.get("id")
-            if plugin_id:
-                return str(plugin_id)
-    return ""
+            if not plugin_id:
+                candidate_id = data.get("name") or data.get("id")
+                if candidate_id:
+                    plugin_id = str(candidate_id)
+            if not plugin_description:
+                desc = data.get("description")
+                if isinstance(desc, str) and desc.strip():
+                    plugin_description = desc.strip()
+            if plugin_id and plugin_description:
+                break
+        return plugin_id, plugin_description
 
 
 def detect_type(plugin_id: str) -> str:
@@ -153,8 +175,10 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     is_update = bool(field(fields, "当前版本")) or args.mode == "update"
     version = field(fields, "新版本") if is_update else field(fields, "版本")
     notes = field(fields, "更新说明") if is_update else ""
-    summary = field(fields, "一句话简介", "简介")
-    description = field(fields, "详细说明")
+    # 预览介绍（列表卡片）与详细介绍（详情弹窗）是两个独立字段。
+    # 括号里保留旧标签名，兼容历史 Issue 与尚未改版的缓存表单。
+    summary = field(fields, "预览介绍", "一句话简介", "简介")
+    description = field(fields, "详细介绍", "详细说明")
     homepage = field(fields, "源码仓库")
     min_kakake = field(fields, "最低咔咔珂版本", "最低版本", "min_kakake")
     tags_raw = field(fields, "标签")
@@ -187,9 +211,18 @@ def cmd_prepare(args: argparse.Namespace) -> None:
             )
         download(url, zip_path, args.token)
 
-    plugin_id = read_plugin_id(zip_path)
+    plugin_id, plugin_description = read_plugin_meta(zip_path)
     if not plugin_id:
         sys.exit("ERROR: zip 内的 plugin.json 未找到 name / id 字段")
+
+    # 预览介绍选填：新投稿没填时，采用插件包 plugin.json / package.json 里的
+    # description 作为兜底；更新投稿没填时保持空值，由 apply 阶段保留旧介绍。
+    # 详细介绍只能作者自己填，绝不从插件包提取：新投稿没填就没有该字段，
+    # 更新投稿没填就沿用 index.json 里的旧值。
+    summary_from_plugin = False
+    if not is_update and not summary and plugin_description:
+        summary = plugin_description
+        summary_from_plugin = True
 
     meta = {
         "title": title,
@@ -197,6 +230,7 @@ def cmd_prepare(args: argparse.Namespace) -> None:
         "plugin_id": plugin_id,
         "name": args.author,
         "summary": summary,
+        "summary_from_plugin": summary_from_plugin,
         "description": description,
         "tags": tags,
         "homepage": homepage,
@@ -215,6 +249,7 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     print(json.dumps({
         "title": title, "version": version, "plugin_id": plugin_id,
         "is_update": is_update,
+        "summary_from_plugin": summary_from_plugin,
     }, ensure_ascii=False))
 
 
@@ -259,6 +294,10 @@ def cmd_apply(args: argparse.Namespace) -> None:
         "name": meta["name"],
         "type": meta.get("type") or "其他",
     }
+    # 只写有值的字段。介绍类字段是选填：
+    # - 新投稿没填、插件包也没 description → 不写，前端不显示详细介绍；
+    # - 更新投稿没填 → 不写，下面 merged.update(entry) 会保留旧介绍。
+    # 注意 summary_from_plugin 只是内部标记，绝不写进 index.json。
     for key in (
         "min_kakake", "homepage", "summary", "description",
         "tags", "update_notes",
@@ -297,6 +336,8 @@ def cmd_apply(args: argparse.Namespace) -> None:
                     )
                     write_conflict(detail)
                     sys.exit("ERROR: " + detail)
+                # 两个介绍字段都是选填：本次没填就不进 entry，
+                # 因此这里沿用旧值；填了才覆盖。详细介绍不会被插件包内容顶掉。
                 merged = dict(existing)
                 merged.update(entry)
                 # type: 维护者手动核定过的值优先保留；原来是「其他」但本次
