@@ -77,17 +77,40 @@ jobs:
           ZIP=$(python -c "import json;print(json.load(open('meta.json'))['zip_path'])")
           PLUGIN_ID=$(python -c "import json;print(json.load(open('meta.json'))['plugin_id'])")
           VERSION=$(python -c "import json;print(json.load(open('meta.json'))['version'])")
+          EXPECTED_SHA=$(python -c "import json;print(json.load(open('meta.json'))['sha256'])")
           TAG="${PLUGIN_ID}-v${VERSION}"
+
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            echo "::error::Release $TAG 已存在，请核对是否重复投稿"
-            exit 1
+            # tag 已存在：不再直接失败，改为核对已有 zip 与本次审核包是否同一个文件。
+            # 一致就复用已有下载链接继续同步；不一致才报错，绝不自动覆盖别人的包。
+            echo "Release $TAG 已存在，核对里面 zip 与本次审核包是否一致"
+            EXISTING_URL=$(gh release view "$TAG" --repo "$REPO" \
+              --json assets --jq '.assets[] | select(.name | endswith(".zip")) | .browserDownloadUrl' 2>/dev/null | head -1 || true)
+            if [ -z "$EXISTING_URL" ]; then
+              echo "::error::Release $TAG 已存在但没有 zip 资产，无法复用，请人工处理后重试"
+              exit 1
+            fi
+            curl -fsSL -o existing.zip "$EXISTING_URL"
+            ACTUAL_SHA=$(sha256sum existing.zip | cut -d' ' -f1)
+            rm -f existing.zip
+            if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+              echo "::error::Release $TAG 里的 zip 与本次审核包不一致，已中止同步"
+              echo "已有包 sha256: $ACTUAL_SHA"
+              echo "本次包 sha256: $EXPECTED_SHA"
+              echo "确需换包请先删除该 Release 和 tag，再重新触发同步。"
+              exit 1
+            fi
+            echo "已有 Release 的 zip 与审核包一致，复用其下载链接"
+            echo "url=$EXISTING_URL" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
           gh release create "$TAG" "$ZIP" \
             --repo "$REPO" \
             --title "${PLUGIN_ID} ${VERSION}" \
             --notes "由已审核 Issue #${{ github.event.issue.number }} 自动生成"
           URL=$(gh release view "$TAG" --repo "$REPO" \
-            --json assets --jq '.assets[0].browserDownloadUrl' 2>/dev/null || true)
+            --json assets --jq '.assets[] | select(.name | endswith(".zip")) | .browserDownloadUrl' 2>/dev/null | head -1 || true)
           echo "Release 资产直链: ${URL:-<空>}"
           if [ -z "$URL" ]; then
             echo "::error::Release $TAG 创建成功但没拿到 zip 资产直链，中止同步"
