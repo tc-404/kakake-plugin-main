@@ -5,7 +5,7 @@
   "plugins": [
     {
       "title": "音乐服务前置",
-      "version": "1.2.1",
+      "version": "1.2.0",
       "plugin_id": "kz-plugin-music-front",
       "name": "tc-404",
       "type": "扩展",
