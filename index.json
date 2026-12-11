@@ -5,7 +5,7 @@
   "plugins": [
     {
       "title": "音乐服务前置",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "plugin_id": "kz-plugin-music-front",
       "name": "tc-404",
       "type": "扩展",
@@ -14,12 +14,12 @@
       "summary": "把 QQ 音乐 / 网易云 / 酷狗统一成一套搜索与取直链接口的音乐网关，内置三个完整音乐服务，开箱即用。注意包体约 30 MB，在线安装需稳定 1 MB/s 以上带宽。",
       "description": "统一 QQ 音乐 / 网易云音乐 / 酷狗音乐的音乐网关插件（扩展插件，只有总开关，不绑定任何聊天连接），把三家平台的「搜索歌曲」和「按序号取播放直链」整理成同一套接口，供其他插件或程序调用。三个平台的音乐服务已完整打包在插件内，装好启用即用，无需自装 Node.js、无需单独启动服务；只占用本机 9500 一个端口，停用自动释放。支持多账号、扫码登录、会员账号优先、失败自动换号重试，320 高音质拿不到时自动降级并回传实际音质。对外提供 GET 接口 /health、/platforms、/search、/pick，默认仅本机可访问，可改 0.0.0.0 并配 IP 白名单，公网模式每分钟合计上限 120 次。⚠️ 包体约 72 MB（内置三个完整音乐服务及依赖，所以开箱即用）：通过插件市场从 GitHub 在线安装时，请确保网络能稳定保持 1 MB/s 以上下载速度，否则很容易超时失败；网络不稳定时更推荐直接到 GitHub 下载 zip、手动解压到 plugins/ 目录，这样最稳妥。三个上游均为非官方音乐 API 实现，仅供学习与个人使用，请尊重版权、支持正版。",
       "tags": ["工具", "音乐", "扩展"],
-      "download": "https://github.com/tc-404/kz-plugin-music-front/releases/download/1.2.3/kz-plugin-music-front-v1.2.3.zip",
-      "sha256": "2407afb013865487561b813256ae0d583a2d938eec133d1f28b36ac1425e1907"
+      "download": "https://github.com/tc-404/kz-plugin-music-front/releases/download/1.2.4/kz-plugin-music-front-v1.2.4.zip",
+      "sha256": "1c1db9271e934def50f914ae7bbd667c25a5e7a5abd979a892d85cc87cd8a139"
     },
     {
-      "title": "点歌插件",
-      "version": "1.0.0",
+      "title": "音乐服务后置",
+      "version": "1.0.2",
       "plugin_id": "sssx-plugin-mkmusic",
       "name": "tc-404",
       "type": "双生",
@@ -28,8 +28,8 @@
       "summary": "双生音乐插件：一份代码同时支持 OneBot11 与 QQ 官方机器人，指令与 MKbot 音乐功能逐字一致，完全依赖前置 kz-plugin-music-front 提供搜索与取直链。",
       "description": "双生音乐插件（sssx-plugin-mkmusic），一份代码同时挂在 OneBot11 野生协议与 QQ 官方机器人两条协议上，呼唤指令与 MKbot 音乐功能逐字一致，输出纯文本/文本卡片。完全依赖前置插件 kz-plugin-music-front（音乐服务前置）：必须先安装并启用它，并在其后台至少登录一个平台账号；本插件通过其公开 HTTP 接口取数据，端口从 data/config.json 读取（默认 8787），只访问本机。安装后需打开总开关，双生还需在 OneBot/官方连接上分别打开子开关，并在 WebUI 对群聊/好友开启；官方协议无群列表接口，需手动填群 openid。音源规则：默认酷狗，酷我点歌为老别名映射酷狗，网易云点歌、QQ点歌（QQ 必须大写）切换音源；每次点歌和菜单实时读取上游账号状态，仅允许使用上游实际可用的平台。野生协议菜单为合并转发 6 节点，点歌列表纯文本，选歌支持卡片/语音/链接并记忆选歌方式；官方协议全部 Markdown（msg_type=2），点歌列表行尾蓝字可填入语音选歌/链接选歌/收藏，蓝字内置 id 为 6 位、2 小时有效且仅对发起点歌者有效，语音以 file_type=3 上传后按 msg_type=7 发送，失败降级链接。个人歌单按当前发消息人隔离，每页 20 条，收藏按音源+歌名+歌手去重，播放收藏优先用保存的真实歌曲 id。本地数据按账号隔离于 data/<QQ号或AppID>/sssx-plugin-mkmusic/。",
       "tags": ["工具", "音乐", "双生"],
-      "download": "https://github.com/tc-404/kz-plugin-music-front/releases/download/1.1.1/sssx-plugin-mkmusic.zip",
-      "sha256": "bf378aac3a2d64d7142b56620605e6a1d959323a5e9d4db5825b1a514858b435"
+      "download": "https://github.com/tc-404/kz-plugin-music-front/releases/download/1.2.4/sssx-plugin-mkmusic.zip",
+      "sha256": "529b35539442c73e2c930dee471981441be4addcb792c4851ef5e114dede54cb"
     },
     {
       "title": "MKbot",
