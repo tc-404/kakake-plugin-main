@@ -61,7 +61,7 @@
     },
     {
       "title": "问答系统",
-      "version": "1.5.6",
+      "version": "1.6.0",
       "plugin_id": "GF-plugin-wenda",
       "name": "天道化逍遥",
       "type": "官方",
@@ -70,12 +70,12 @@
       "summary": "QQ 官方机器人问答：本群 / 全局 / 私聊，精准与模糊；答案支持文字与图片等二改功能，菜单名：问答系统/菜单 / 问答帮助 / 问答指南【插件内带自动更新】",
       "description": "QQ 官方机器人问答：本群 / 全局 / 私聊，精准与模糊；答案支持文字与图片等二改功能，菜单名：问答系统/菜单 / 问答帮助 / 问答指南",
       "tags": ["工具"],
-      "download": "https://github.com/3671656786/GF-plugin-wenda/releases/download/v1.5.6/GF-plugin-wenda-1.5.6.zip",
-      "sha256": "c802af53cde51195fe588d19a6824cf4309c2f65b786c539a4ef2d93c2cb3091"
+      "download": "https://github.com/3671656786/GF-plugin-wenda/releases/download/v1.6.10/GF-plugin-wenda-1.6.10.zip",
+      "sha256": "d0f3ffdec9b0b147cb84dc13790be019863b07fa3104d9a9ab618d606fc93282"
     },
     {
       "title": "星甲娱乐",
-      "version": "3.4.11",
+      "version": "3.5.5",
       "plugin_id": "GF-plugin-xjyl",
       "name": "3671656786",
       "type": "官方",
@@ -84,8 +84,8 @@
       "summary": "咔咔珂（Kakake）QQ 官方机器人娱乐插件，3.0 模块化版本【插件内带自动更新】",
       "description": "咔咔珂（Kakake）QQ 官方机器人娱乐插件，3.0 模块化版本.副本 / BOSS / 天下楼 / 转生 / 强化 / 探索 / 挖矿 / 打工 / 钓鱼 / 做菜 / 赌场 / 转盘 / 抽卡 / 银行 / 商店 / 交易行 / 装备升级与转移 / 联盟 / 排行榜 / 音乐点歌 / B 站解析 / 超能力 / 时空门 / 新手指引 / 每日任务 / 群管 / 网页控制台；战斗自动用药",
       "tags": ["娱乐", "工具"],
-      "download": "https://github.com/3671656786/GF-plugin-xjyl/releases/download/v3.4.11/GF-plugin-xjyl-v3.4.11.zip",
-      "sha256": "e20a63dbf6c4cdb25c96d7654b9ee676d0a668dcdf555fe85b9f57a22865ccb2"
+      "download": "https://github.com/3671656786/GF-plugin-xjyl/releases/download/v3.5.5/GF-plugin-xjyl-v3.5.5.zip",
+      "sha256": "d2b23b7faf902981cb370e55d0a5591c29a6899e7b9145311d4e14375e7261e4"
     },
     {
       "title": "HTML渲染服务插件",
