@@ -11,7 +11,7 @@
     "name": "D",
     "qq": "2522418871",
     "amount": "¥28.88",
-    "thanks": "感谢老板的赞助",
+    "thanks": "感谢老板的赞助支持",
     "priority": 0,
     "uiType": "彩"
   },
@@ -19,7 +19,7 @@
     "name": "水蜜桃战士",
     "qq": "1035608830",
     "amount": "¥50",
-    "thanks": "感谢老板的赞助",
+    "thanks": "感谢老板的赞助支持",
     "priority": 0,
     "uiType": "彩"
   },
@@ -27,7 +27,7 @@
     "name": "打扫卫生",
     "qq": "2084767937",
     "amount": "¥63.3",
-    "thanks": "感谢老板的赞助",
+    "thanks": "感谢老板的赞助支持",
     "priority": 0,
     "uiType": "彩"
   },
@@ -35,7 +35,15 @@
     "name": "专署つ",
     "qq": "862699726",
     "amount": "¥20",
-    "thanks": "感谢老板的赞助",
+    "thanks": "感谢老板的赞助支持",
+    "priority": 0,
+    "uiType": "彩"
+  },
+  {
+    "name": "uiii°",
+    "qq": "3597670079",
+    "amount": "¥20",
+    "thanks": "感谢老板的赞助支持",
     "priority": 0,
     "uiType": "彩"
   },
