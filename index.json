@@ -367,16 +367,17 @@
       "sha256": "4c5024106173784610bddbe32db22fd8e5bf279dcc12cbdbb68f0bf523c1fba7"
     },
     {
-      "title": "盖妻",
-      "version": "0.4.0",
+      "title": "钙妻",
+      "version": "0.5.0",
       "plugin_id": "GF-plugin-钙妻",
       "name": "tc-404",
       "type": "官方",
       "min_kakake": "0.7.2",
       "summary": "QQ 官方机器人群管套件：入群审核/验证、违禁词、禁发、刷屏检测、黑白名单、视频解析与进退通知",
       "tags": ["群管", "视频解析"],
-      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/GF-plugin-钙妻-v0.4.0/submitted-plugin.zip",
-      "sha256": "7d527bc4bebf7cdfea6915020fc952bba48263b443a959c953e8ddd13717dd2f"
+      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/GF-plugin-钙妻-v0.5.0/submitted-plugin.zip",
+      "sha256": "3265f9e839c6402873ead6ad3eb03d2a9bbc7c39c3d5de2b4ace9233f13c6fe5",
+      "update_notes": "## 版本新特性\n\n- 修复了一些已知问题"
     }
   ]
 }
