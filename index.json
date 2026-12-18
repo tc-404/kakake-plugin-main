@@ -373,9 +373,10 @@
       "name": "tc-404",
       "type": "官方",
       "min_kakake": "0.7.2",
+      "homepage": "https://github.com/tc-404/GF-plugin-gaiqi",
       "summary": "QQ 官方机器人群管套件：入群审核/验证、违禁词、禁发、刷屏检测、黑白名单、视频解析与进退通知",
       "tags": ["群管", "视频解析"],
-      "download": "https://github.com/tc-404/kakake-plugin-main/releases/download/GF-plugin-钙妻-v0.5.0/submitted-plugin.zip",
+      "download": "https://github.com/tc-404/GF-plugin-gaiqi/releases/download/0.5.0/GF-plugin-.-v0.5.0.zip",
       "sha256": "3265f9e839c6402873ead6ad3eb03d2a9bbc7c39c3d5de2b4ace9233f13c6fe5",
       "update_notes": "## 版本新特性\n\n- 修复了一些已知问题"
     }
