@@ -1,39 +1,27 @@
 name: 插件更新
-description: 填 5 项 + 上传新版 zip，提交插件更新
+description: 更新已收录插件到新版本
 title: "[更新] "
 labels: ["更新"]
 body:
   - type: markdown
     attributes:
       value: |
-        ## 插件更新
-        填 **5 项必填**，再用下面两种方式之一提供新版插件包：**拖入 zip 附件** 或 **填写下载链接**。维护者会重新审核新版代码。
-
-        > 两个介绍都是选填：留空就保持商店里现有的内容不变，不会用新版插件包的内容自动覆盖。
+        带 \* 的为必填。插件包在下面两种方式中**任选一种**即可。下载链接与商店已登记的「源码仓库」同仓库时会直接复用，否则由商店转存托管。
 
   - type: input
     id: plugin-title
     attributes:
-      label: 插件名（必填）
-      description: 已收录的插件名。
+      label: 插件名
+      description: 商店里已收录的插件名。
       placeholder: 如 MKbot
-    validations:
-      required: true
-
-  - type: input
-    id: old-version
-    attributes:
-      label: 当前版本（必填）
-      description: 商店里现在的版本号。
-      placeholder: 如 2.3.13
     validations:
       required: true
 
   - type: input
     id: new-version
     attributes:
-      label: 新版本（必填）
-      description: 本次发布的版本号，必须比当前版本新。
+      label: 新版本
+      description: 本次发布的版本号，应与插件包 plugin.json 的 version 一致。
       placeholder: 如 2.4.0
     validations:
       required: true
@@ -41,46 +29,54 @@ body:
   - type: input
     id: min-kakake
     attributes:
-      label: 最低咔咔珂版本（必填）
-      description: 新版插件要求的最低咔咔珂版本。若与旧版相同照填即可；用户版本低于它时安装前会提示。
+      label: 最低咔咔珂版本
+      description: 新版要求的版本下限；与旧版相同照填即可。
       placeholder: 如 0.6.11
     validations:
       required: true
 
+  - type: markdown
+    attributes:
+      value: "**新版插件包（两种方式任选其一）**"
+
   - type: upload
     id: plugin-zip
     attributes:
-      label: 新版插件 zip · 方式一：拖入附件（二选一）
-      description: 把新版 zip 拖进来上传，单文件上限 25MB。超过 25MB 请改用下面的下载链接。
+      label: 方式一：上传新版 zip 附件
+      description: 单文件 ≤25MB。
 
   - type: input
     id: download-url
     attributes:
-      label: 新版插件 zip · 方式二：下载链接（二选一）
-      description: 超过 25MB 传不了附件时，把 zip 放到你的仓库 Release 或其他直链，把地址贴在这里。链接要长期可访问，内容会变请通知维护者重算 SHA-256。
+      label: 方式二：填写新版 zip 下载链接
+      description: 长期可访问的直链。与已登记源码仓库同仓库的 GitHub 直链会直接复用；其他链接由商店转存托管。
       placeholder: https://github.com/用户名/项目/releases/download/v2.0.0/plugin.zip
 
   - type: textarea
     id: update-notes
     attributes:
-      label: 更新说明（必填）
-      description: 这次改了什么、修了什么。
+      label: 更新说明
+      description: 这次改了什么。
       placeholder: 如 修复二维码识别失败
     validations:
       required: true
+
+  - type: markdown
+    attributes:
+      value: "**以下均为选填，留空表示保持商店现有内容不变**"
 
   - type: input
     id: summary
     attributes:
       label: 预览介绍（选填）
-      description: 插件列表卡片上展示。留空则保持商店里现在的预览介绍不变，不会用新版插件包的内容覆盖。
+      description: 列表卡片上的一句话简介。
       placeholder: 留空 = 保持原样
 
   - type: textarea
     id: description
     attributes:
       label: 详细介绍（选填）
-      description: 插件详情页展示。留空则保持商店里现在的详细介绍不变；只有你自己能改，不会从插件包自动提取。
+      description: 详情页展示，不会从插件包自动提取。
       placeholder: 留空 = 保持原样
 
   - type: checkboxes
@@ -88,15 +84,15 @@ body:
     attributes:
       label: 提交前确认
       options:
-        - label: 新版代码仍是可读源码，没有新增混淆或远程执行
+        - label: 新版本源码可读，没有新增混淆或远程执行
           required: true
         - label: 包里没有密钥、Token 或隐私信息
           required: true
-        - label: 版本号比当前版本新，没有复用旧链接覆盖旧文件
+        - label: 新版本号与插件包一致，没有复用旧链接覆盖旧文件
           required: true
 
   - type: markdown
     attributes:
       value: |
         ---
-        推荐版本化文件名 / Release，方便回退；若用内容会变的永久链，维护者会在收录时重新计算 `sha256`。
+        推荐使用版本化文件名 / Release；永久链内容变更会导致 SHA-256 校验失败，需要重新投稿。

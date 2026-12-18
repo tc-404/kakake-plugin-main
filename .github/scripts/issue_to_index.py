@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -88,6 +89,89 @@ def find_download_url(fields: dict, body: str) -> str:
         if match:
             return match.group(0)
     return find_zip_url(body)
+
+
+def parse_github_repo(url: str) -> tuple[str, str] | None:
+    """从 GitHub 链接解析出 (owner, repo)，统一小写；非 GitHub 链接返回 None。"""
+    try:
+        parsed = urllib.parse.urlparse((url or "").strip())
+    except ValueError:
+        return None
+    host = parsed.netloc.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    parts = [part for part in parsed.path.split("/") if part]
+    if host == "github.com" and len(parts) >= 2:
+        owner, repo = parts[0], parts[1]
+    elif host == "raw.githubusercontent.com" and len(parts) >= 2:
+        owner, repo = parts[0], parts[1]
+    else:
+        return None
+    if repo.lower().endswith(".git"):
+        repo = repo[:-4]
+    if not owner or not repo:
+        return None
+    return owner.lower(), repo.lower()
+
+
+def is_direct_asset_url(url: str) -> bool:
+    """是否为可直接下载 zip 的 GitHub 直链（Release 资产或 raw 文件）。
+
+    /blob/、/tree/ 这类网页地址不算，避免把下载不了的页面链写进 index.json。
+    """
+    try:
+        parsed = urllib.parse.urlparse((url or "").strip())
+    except ValueError:
+        return False
+    host = parsed.netloc.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    parts = [part for part in parsed.path.split("/") if part]
+    if host == "github.com":
+        return len(parts) >= 5 and parts[2] == "releases" and parts[3] == "download"
+    if host == "raw.githubusercontent.com":
+        return len(parts) >= 4
+    return False
+
+
+def should_use_source_url(homepage: str, source_url: str) -> bool:
+    """是否可直接采用投稿者填写的下载链接。
+
+    两个条件缺一不可：
+    1. 存在源码仓库地址（含更新时沿用 index.json 里已有的 homepage）；
+    2. 投稿填写的下载链接是该仓库下的 GitHub 直链。
+    """
+    if not (homepage or "").strip() or not (source_url or "").strip():
+        return False
+    if not is_direct_asset_url(source_url):
+        return False
+    home_repo = parse_github_repo(homepage)
+    source_repo = parse_github_repo(source_url)
+    return bool(home_repo and source_repo and home_repo == source_repo)
+
+
+def find_existing_entry(title: str, plugin_id: str) -> dict | None:
+    """在 index.json 里找已收录的对应插件条目（找不到返回 None）。
+
+    更新判定与 homepage 继承都基于它：优先按 plugin_id 匹配；没有匹配时
+    再按 title 匹配，但要求原条目没有 plugin_id 或 plugin_id 与本次一致，
+    避免「新投稿误用了已有标题」被当成更新而覆盖旧插件。
+    """
+    try:
+        data = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    plugins = data.get("plugins") or []
+    if plugin_id:
+        for item in plugins:
+            if item.get("plugin_id") == plugin_id:
+                return item
+    for item in plugins:
+        if item.get("title") == title and (
+            not item.get("plugin_id") or item.get("plugin_id") == plugin_id
+        ):
+            return item
+    return None
 
 
 def download(url: str, dest: Path, token: str = "") -> None:
@@ -172,9 +256,8 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     fields = parse_issue_body(body)
 
     title = field(fields, "插件名")
-    is_update = bool(field(fields, "当前版本")) or args.mode == "update"
-    version = field(fields, "新版本") if is_update else field(fields, "版本")
-    notes = field(fields, "更新说明") if is_update else ""
+    version_submit = field(fields, "版本")
+    version_update = field(fields, "新版本")
     # 预览介绍（列表卡片）与详细介绍（详情弹窗）是两个独立字段。
     # 括号里保留旧标签名，兼容历史 Issue 与尚未改版的缓存表单。
     summary = field(fields, "预览介绍", "一句话简介", "简介")
@@ -188,7 +271,7 @@ def cmd_prepare(args: argparse.Namespace) -> None:
 
     if not title:
         sys.exit("ERROR: Issue 中未解析到插件名")
-    if not version:
+    if not (version_submit or version_update):
         sys.exit("ERROR: Issue 中未解析到版本号")
     if not min_kakake:
         sys.exit("ERROR: Issue 中未解析到「最低咔咔珂版本」，这是必填项（如 0.6.11）")
@@ -215,6 +298,32 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     if not plugin_id:
         sys.exit("ERROR: zip 内的 plugin.json 未找到 name / id 字段")
 
+    # 更新判定不依赖表单字段：zip 的 plugin_id / 标题已存在于 index.json 即视为更新
+    # （旧投稿表单里的「当前版本」已删除；args.mode 保留给显式调用）。
+    existing = find_existing_entry(title, plugin_id)
+    # 兼容改版前旧表单里还带「当前版本」字段的历史 Issue。
+    is_update = (
+        args.mode == "update"
+        or existing is not None
+        or bool(field(fields, "当前版本"))
+    )
+    version = version_update if is_update else version_submit
+    if not version:
+        sys.exit(
+            "ERROR: Issue 中未解析到新版本号（更新投稿请填「新版本」）"
+            if is_update else "ERROR: Issue 中未解析到版本号"
+        )
+    notes = field(fields, "更新说明") if is_update else ""
+
+    # 更新投稿的表单没有「源码仓库」字段：本次没填时沿用 index.json 里原条目
+    # 已有的 homepage（新投稿没有原条目，只能靠本次表单填写）。
+    if not homepage and is_update:
+        homepage = (existing.get("homepage") or "").strip() if existing else ""
+    # 直链复用规则：有源码仓库 + 填写的下载链接属于同一仓库的 GitHub 直链，
+    # 才把投稿者链接和该链接实际文件的 sha256 写进 index.json；否则走本仓库
+    # Release 直链（附件上传、其他网盘外链、跨仓库外链都走后者）。
+    use_source_url = should_use_source_url(homepage, source_url)
+
     # 预览介绍选填：新投稿没填时，采用插件包 plugin.json / package.json 里的
     # description 作为兜底；更新投稿没填时保持空值，由 apply 阶段保留旧介绍。
     # 详细介绍只能作者自己填，绝不从插件包提取：新投稿没填就没有该字段，
@@ -238,6 +347,7 @@ def cmd_prepare(args: argparse.Namespace) -> None:
         "update_notes": notes,
         "type": detect_type(plugin_id),
         "source_url": source_url,
+        "use_source_url": use_source_url,
         "sha256": sha256_file(zip_path),
         "is_update": is_update,
         "zip_path": str(zip_path),
@@ -250,6 +360,7 @@ def cmd_prepare(args: argparse.Namespace) -> None:
         "title": title, "version": version, "plugin_id": plugin_id,
         "is_update": is_update,
         "summary_from_plugin": summary_from_plugin,
+        "use_source_url": use_source_url,
     }, ensure_ascii=False))
 
 
@@ -304,11 +415,20 @@ def cmd_apply(args: argparse.Namespace) -> None:
     ):
         if meta.get(key):
             entry[key] = meta[key]
-    # download 绝不能写空串：优先 Release 直链，回退到 Issue 来源外链，
-    # 两者都没有就整步失败，不往 index.json 里塞一个装不了的条目。
+    # 下载地址决策：
+    # - 命中「有源码仓库 + 投稿链接是该仓库直链」时，index.json 直接用投稿者
+    #   的链接，sha256 为按该链接实际下载到的文件的哈希（本仓库 Release 仅作备份）；
+    # - 其余情况（上传附件、跨仓库/非 GitHub 外链、没有仓库地址）继续用本仓库
+    #   Release 直链；Release 直链为空时才回退到 Issue 来源外链，两者都没有则中止。
     release_url = (args.download or "").strip()
     source_url = (meta.get("source_url") or "").strip()
-    download_url = release_url or source_url
+    use_source_url = bool(meta.get("use_source_url")) and should_use_source_url(
+        meta.get("homepage", ""), source_url
+    )
+    if use_source_url:
+        download_url = source_url
+    else:
+        download_url = release_url or source_url
     if not download_url:
         write_conflict(
             "无法确定下载链接：Release 直链为空，且 Issue 里也没有来源外链。"

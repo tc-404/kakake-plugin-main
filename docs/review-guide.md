@@ -85,7 +85,9 @@ flowchart TD
 
 ## 第三步：更新 index.json
 
-> **Issue 投稿走自动同步**：代码审完后，直接给 Issue 打 `approved` 标签，Action 会自动建 Release、算 SHA-256、写入 `index.json` 并**直接提交到 `main`**（kakake 读的就是 main 的 raw 直链，提交即生效），然后在原 Issue 留言「已成功上传插件市场」。**没有合并前的复核窗口**——打标签前请务必核对作者 `name`/`type`/`plugin_id`/`summary`。下面的手工步骤留给 PR 投稿或自动同步失败的兜底情况。
+> **Issue 投稿走自动同步**：代码审完后，直接给 Issue 打 `approved` 标签，Action 会自动建 Release（作为备份）、算 SHA-256、写入 `index.json` 并**直接提交到 `main`**（kakake 读的就是 main 的 raw 直链，提交即生效），然后在原 Issue 留言「已成功上传插件市场」。**没有合并前的复核窗口**——打标签前请务必核对作者 `name`/`type`/`plugin_id`/`summary`。下面的手工步骤留给 PR 投稿或自动同步失败的兜底情况。
+>
+> **下载地址取哪条**：满足「有源码仓库（本次表单填了或更新时 `index.json` 原条目已有 `homepage`）」**且**「投稿的下载链接是同一 GitHub 仓库的直链」两个条件时，`index.json` 的 `download` 用投稿者链接、`sha256` 按该链接实际文件计算；本仓库 Release 仍会创建并上传 zip 作备份。直接上传 zip 附件、跨仓库外链、非 GitHub 链接或没有仓库地址时，`download` 用本仓库 Release 直链。注意：投稿者链接后续若被替换内容，记录的 `sha256` 会校验失败拒绝安装，此时应要求作者重新投稿更新。
 >
 > **归属校验**：脚本会自动拒绝重复 `title`/`plugin_id` 的新增，以及非原作者提交的更新；冲突详情会贴在 Issue 留言里。确需跨作者转交时，只能手工改 `index.json` 的 `name`。
 

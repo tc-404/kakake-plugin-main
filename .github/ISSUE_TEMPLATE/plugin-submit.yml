@@ -1,22 +1,18 @@
 name: 插件投稿
-description: 填 4 项 + 上传 zip，即可投稿新插件
+description: 填好必填项并提供插件 zip，即可投稿新插件
 title: "[投稿] "
 labels: ["投稿"]
 body:
   - type: markdown
     attributes:
       value: |
-        ## 插件投稿
-        填 **3 项必填**，再用下面两种方式之一提供插件包：**拖入 zip 附件** 或 **填写下载链接**。
-
-        > 商店的下载链接由维护者自动写好；图标用你的 GitHub 头像，都不用你填。
-        > 两个介绍都是选填：**预览介绍**留空会自动采用插件包里的 description；**详细介绍**只能你自己填，留空就没有。
+        带 \* 的为必填。插件包在下面两种方式中**任选一种**即可。
 
   - type: input
     id: plugin-title
     attributes:
-      label: 插件名（必填）
-      description: 商店里显示的插件名，不能和已有插件重名。
+      label: 插件名
+      description: 商店里展示的名称，不能与已有插件重名。
       placeholder: 如 MKbot
     validations:
       required: true
@@ -24,40 +20,48 @@ body:
   - type: input
     id: version
     attributes:
-      label: 版本（必填）
-      description: 建议语义化版本。
+      label: 版本
+      description: 插件包内的版本号。
       placeholder: 如 1.0.0
     validations:
       required: true
 
   - type: input
-    id: summary
-    attributes:
-      label: 预览介绍（选填）
-      description: 插件列表卡片上展示，一句话说清插件干什么。留空则自动采用插件包 plugin.json 里的 description。
-      placeholder: 如 综合娱乐和群管插件
-
-  - type: input
     id: min-kakake
     attributes:
-      label: 最低咔咔珂版本（必填）
-      description: 插件能正常运行所需的最低咔咔珂版本。用户版本低于它时安装前会提示。
+      label: 最低咔咔珂版本
+      description: 低于该版本的用户安装前会收到提示。
       placeholder: 如 0.6.11
     validations:
       required: true
 
+  - type: markdown
+    attributes:
+      value: "**插件包（两种方式任选其一）**"
+
   - type: upload
     id: plugin-zip
     attributes:
-      label: 插件 zip · 方式一：拖入附件（二选一）
-      description: 把 zip 拖进来上传，单文件上限 25MB。包内需有 plugin.json / package.json 和可读源码。超过 25MB 请改用下面的下载链接。
+      label: 方式一：上传 zip 附件
+      description: 单文件 ≤25MB，包内需有 plugin.json / package.json。
 
   - type: input
     id: download-url
     attributes:
-      label: 插件 zip · 方式二：下载链接（二选一）
-      description: 超过 25MB 传不了附件时，把 zip 放到你的仓库 Release 或其他直链，把地址贴在这里。链接要长期可访问，内容会变请通知维护者重算 SHA-256。
+      label: 方式二：填写 zip 下载链接
+      description: 长期可访问的直链。与「源码仓库」同仓库的 GitHub 直链会直接作为商店下载地址；其他链接由商店转存托管。
       placeholder: https://github.com/用户名/项目/releases/download/v1.0.0/plugin.zip
+
+  - type: markdown
+    attributes:
+      value: "**以下均为选填，留空可直接提交**"
+
+  - type: input
+    id: summary
+    attributes:
+      label: 预览介绍（选填）
+      description: 列表卡片上的一句话简介；留空则采用插件包里的 description。
+      placeholder: 如 综合娱乐和群管插件
 
   - type: input
     id: tags
@@ -70,30 +74,30 @@ body:
     id: homepage
     attributes:
       label: 源码仓库（选填）
-      description: 填了会自动显示星数与更新时间。
+      description: 填了会显示仓库星数和更新时间，也决定上面的下载链接能否直接复用。
       placeholder: https://github.com/你的用户名/仓库
 
   - type: textarea
     id: description
     attributes:
       label: 详细介绍（选填）
-      description: 插件详情页展示，可写功能、指令、用法。只能你自己填；留空就没有详细介绍，不会从插件包里自动提取。
-      placeholder: 功能、支持的指令、使用方法...
+      description: 详情页展示，不会从插件包自动提取。
+      placeholder: 功能、指令、用法...
 
   - type: checkboxes
     id: checklist
     attributes:
       label: 提交前确认
       options:
-        - label: 代码是可读源码，没有混淆、加壳、远程下载执行
+        - label: 源码可读，没有混淆、加壳或远程下载执行
           required: true
         - label: 包里没有密钥、Token 或隐私信息
           required: true
-        - label: 插件名和简介与实际功能一致
+        - label: 插件名、简介与实际功能一致
           required: true
 
   - type: markdown
     attributes:
       value: |
         ---
-        维护者会逐行审核代码。完整规则见 [投稿指南](https://github.com/tc-404/kakake-plugin-main/blob/main/CONTRIBUTING.md)。
+        维护者会逐行审阅代码；完整规则见 [投稿指南](https://github.com/tc-404/kakake-plugin-main/blob/main/CONTRIBUTING.md)。
