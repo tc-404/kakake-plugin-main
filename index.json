@@ -371,7 +371,7 @@
     },
     {
       "title": "钙妻",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "plugin_id": "GF-plugin-钙妻",
       "name": "tc-404",
       "type": "官方",
@@ -379,8 +379,8 @@
       "homepage": "https://github.com/tc-404/GF-plugin-gaiqi",
       "summary": "QQ 官方机器人群管套件：入群审核/验证、违禁词、禁发、刷屏检测、黑白名单、视频解析与进退通知",
       "tags": ["群管", "视频解析"],
-      "download": "https://github.com/tc-404/GF-plugin-gaiqi/releases/download/0.5.0/GF-plugin-.-v0.5.0.zip",
-      "sha256": "3265f9e839c6402873ead6ad3eb03d2a9bbc7c39c3d5de2b4ace9233f13c6fe5",
+      "download": "https://github.com/tc-404/GF-plugin-gaiqi/releases/download/0.5.1/GF-plugin-.-v0.5.1.zip",
+      "sha256": "f33b9f030deac9d3a3358f298747d463fd389b431b08eafd8101c997e1b95d4c",
       "update_notes": "## 版本新特性\n\n- 修复了一些已知问题"
     }
   ]
