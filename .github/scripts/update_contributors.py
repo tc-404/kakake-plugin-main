@@ -4,6 +4,7 @@
 规则：
 1. 作者统一按 GitHub 账号名归属与展示：优先取条目的 name；若 name 不是合法
    GitHub 用户名（例如中文显示名），则回退到 homepage 仓库的 GitHub owner。
+   name 为 `*` 的条目视为未署名投稿，单独归入「匿名」一栏，头像为纯白。
 2. 不按插件数量排序，严格按作者在 index.json 中首次出现的顺序展示。
 3. 柱形高度表示该账号分享的插件数量，柱底显示头像与账号名；区块下方
    按同一顺序列出每位作者分享的插件。
@@ -26,8 +27,11 @@ CHART_PATH = ASSETS_DIR / "contributors-chart.svg"
 START_MARKER = "<!-- CONTRIBUTORS:START -->"
 END_MARKER = "<!-- CONTRIBUTORS:END -->"
 
-# name 字段里表示「没有作者」的占位值，不进共享榜。
-PLACEHOLDER_NAMES = {"", "*"}
+# name 字段为空视为无效条目，不进共享榜。
+PLACEHOLDER_NAMES = {""}
+# name 为 * 表示未署名投稿，统一归入「匿名」一栏，头像为纯白。
+ANONYMOUS_NAMES = {"*"}
+ANONYMOUS_LABEL = "匿名"
 # 合法的 GitHub 用户名（字母/数字/连字符）。
 GITHUB_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 GITHUB_REPO_RE = re.compile(r"^https?://(?:www\.)?github\.com/([^/]+)/([^/#?]+)", re.I)
@@ -45,6 +49,8 @@ def md_escape(text: str) -> str:
 def resolve_account(plugin: dict) -> str:
     """解析插件条目对应的 GitHub 账号名；返回空串表示跳过。"""
     raw_name = (plugin.get("name") or "").strip()
+    if raw_name in ANONYMOUS_NAMES:
+        return ANONYMOUS_LABEL
     if raw_name in PLACEHOLDER_NAMES:
         return ""
     homepage = (plugin.get("homepage") or "").strip()
@@ -147,11 +153,13 @@ def build_svg(authors: list[dict]) -> str:
             f'font-family="Helvetica, Arial, sans-serif" font-size="18" '
             f'font-weight="700" fill="#1f2328">{plugin_count}</text>'
         )
-        # 底部头像。
+        # 底部头像。匿名作者不拉取 GitHub 头像，直接画纯白圆、不画首字母。
         cy = baseline + 52
-        avatar = fetch_avatar(account)
+        is_anonymous = account == ANONYMOUS_LABEL
+        avatar = None if is_anonymous else fetch_avatar(account)
         parts.append(
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="28" fill="#eaeef2" '
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="28" '
+            f'fill="{"#ffffff" if is_anonymous else "#eaeef2"}" '
             f'stroke="#d0d7de" stroke-width="1.5"/>'
         )
         if avatar:
@@ -161,7 +169,7 @@ def build_svg(authors: list[dict]) -> str:
                 f'href="{data_uri}" clip-path="url(#avatar-clip-{index})" '
                 f'preserveAspectRatio="xMidYMid slice"/>'
             )
-        else:
+        elif not is_anonymous:
             initial = html.escape(account[:1].upper() or "?")
             parts.append(
                 f'<text x="{cx:.1f}" y="{cy + 6:.1f}" text-anchor="middle" '
@@ -186,6 +194,7 @@ def build_readme_block(authors: list[dict]) -> str:
         "## 插件作者共享榜",
         "",
         f"共 {len(authors)} 位插件作者分享的 {total} 个插件；作者统一按 GitHub 账号归并，"
+        "未署名（`name` 为 `*`）的插件统一归入「匿名」（头像为纯白），"
         "按 `index.json` 收录顺序展示（柱形高度为分享的插件数量）：",
         "",
         "![插件作者共享榜](./.github/assets/contributors-chart.svg)",

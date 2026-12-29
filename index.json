@@ -12,7 +12,7 @@
       "min_kakake": "0.6.11",
       "homepage": "https://github.com/tc-404/kz-plugin-music-front",
       "summary": "把 QQ 音乐 / 网易云 / 酷狗统一成一套搜索与取直链接口的音乐网关，内置三个完整音乐服务，开箱即用。注意包体约 30 MB，在线安装需稳定 1 MB/s 以上带宽。",
-      "description": "统一 QQ 音乐 / 网易云音乐 / 酷狗音乐的音乐网关插件（扩展插件，只有总开关，不绑定任何聊天连接），把三家平台的「搜索歌曲」和「按序号取播放直链」整理成同一套接口，供其他插件或程序调用。三个平台的音乐服务已完整打包在插件内，装好启用即用，无需自装 Node.js、无需单独启动服务；只占用本机 9500 一个端口，停用自动释放。支持多账号、扫码登录、会员账号优先、失败自动换号重试，320 高音质拿不到时自动降级并回传实际音质。对外提供 GET 接口 /health、/platforms、/search、/pick，默认仅本机可访问，可改 0.0.0.0 并配 IP 白名单，公网模式每分钟合计上限 120 次。⚠️ 包体约 72 MB（内置三个完整音乐服务及依赖，所以开箱即用）：通过插件市场从 GitHub 在线安装时，请确保网络能稳定保持 1 MB/s 以上下载速度，否则很容易超时失败；网络不稳定时更推荐直接到 GitHub 下载 zip、手动解压到 plugins/ 目录，这样最稳妥。三个上游均为非官方音乐 API 实现，仅供学习与个人使用，请尊重版权、支持正版。",
+      "description": "统一 QQ 音乐 / 网易云音乐 / 酷狗音乐的音乐网关插件（扩展插件，只有总开关，不绑定任何聊天连接），把三家平台的「搜索歌曲」和「按序号取播放直链」整理成同一套接口，供其他插件或程序调用。三个平台的音乐服务已完整打包在插件内，装好启用即用，无需自装 Node.js、无需单独启动服务；只占用本机 9500 一个端口，停用自动释放。支持多账号、扫码登录、会员账号优先、失败自动换号重试，320 高音质拿不到时自动降级并回传实际音质。对外提供 GET 接口 /health、/platforms、/search、/pick，默认仅本机可访问，可改 0.0.0.0 并配 IP 白名单，公网模式每分钟合计上限 120 次。⚠️ 包体约 30 MB（内置三个完整音乐服务及依赖，所以开箱即用）：通过插件市场从 GitHub 在线安装时，请确保网络能稳定保持 1 MB/s 以上下载速度，否则很容易超时失败；网络不稳定时更推荐直接到 GitHub 下载 zip、手动解压到 plugins/ 目录，这样最稳妥。三个上游均为非官方音乐 API 实现，仅供学习与个人使用，请尊重版权、支持正版。",
       "tags": ["工具", "音乐", "扩展"],
       "download": "https://github.com/tc-404/kz-plugin-music-front/releases/download/1.2.4/kz-plugin-music-front-v1.2.4.zip",
       "sha256": "1c1db9271e934def50f914ae7bbd667c25a5e7a5abd979a892d85cc87cd8a139"
@@ -61,7 +61,7 @@
     },
     {
       "title": "问答系统",
-      "version": "1.7.5",
+      "version": "1.8.1",
       "plugin_id": "GF-plugin-wenda",
       "name": "天道化逍遥",
       "type": "官方",
@@ -70,13 +70,13 @@
       "summary": "QQ 官方机器人问答：本群 / 全局 / 私聊，精准与模糊；答案支持文字与图片等二改功能，菜单名：问答系统/菜单 / 问答帮助 / 问答指南【插件内带自动更新】",
       "description": "QQ 官方机器人问答：本群 / 全局 / 私聊，精准与模糊；答案支持文字与图片等二改功能，菜单名：问答系统/菜单 / 问答帮助 / 问答指南",
       "tags": ["工具"],
-      "download": "https://github.com/3671656786/GF-plugin-wenda/releases/download/v1.7.5/GF-plugin-wenda-1.7.5.zip",
-      "sha256": "0da38ddcc1b5f6b8c083906fcfc44dbb1c90df7eebae6f33f7987b123d475b0e",
-      "update_notes": "控制台内置 4 套主题；修复手机端主题选择器排版、弹窗遮罩、webview 样式缓存及新增问答保存失败等问题；版本号编号归位（1.7.0 起），并完成跨平台路径加固。"
+      "download": "https://github.com/3671656786/GF-plugin-wenda/releases/download/v1.8.1/GF-plugin-wenda-1.8.1.zip",
+      "sha256": "bbce3fba8b601191b76574238015d77e71691094fa5f4a093c0d120e9ea63b35",
+      "update_notes": "新增「自由问答」（问题前缀触发、剩余文字拼接到答案后）、复读开关与全量消息识别开关；控制台新增 4 套主题并完成手机端主题适配与无障碍对比度优化；修复私聊 C2C 不支持 @ 标签导致「我的账号」和私聊问答回复失败的问题。"
     },
     {
       "title": "星甲娱乐",
-      "version": "3.5.6",
+      "version": "3.5.8",
       "plugin_id": "GF-plugin-xjyl",
       "name": "3671656786",
       "type": "官方",
@@ -85,23 +85,23 @@
       "summary": "咔咔珂（Kakake）QQ 官方机器人娱乐插件，3.0 模块化版本【插件内带自动更新】",
       "description": "咔咔珂（Kakake）QQ 官方机器人娱乐插件，3.0 模块化版本.副本 / BOSS / 天下楼 / 转生 / 强化 / 探索 / 挖矿 / 打工 / 钓鱼 / 做菜 / 赌场 / 转盘 / 抽卡 / 银行 / 商店 / 交易行 / 装备升级与转移 / 联盟 / 排行榜 / 音乐点歌 / B 站解析 / 超能力 / 时空门 / 新手指引 / 每日任务 / 群管 / 网页控制台；战斗自动用药",
       "tags": ["娱乐", "工具"],
-      "download": "https://github.com/3671656786/GF-plugin-xjyl/releases/download/v3.5.6/GF-plugin-xjyl-v3.5.6.zip",
-      "sha256": "7c051ba1e58fa14433c4622e3ac9303ac47319f15ae2647b25a5eb846db88d97",
-      "update_notes": "版本列表面板与钓鱼结算面板 UI 重构；探索「星花田」事件权重调整；修复公告菜单报错与 Linux 下 sharp 检测；适配 Ubuntu 22.04，玩法数值与存档结构未变。"
+      "download": "https://github.com/3671656786/GF-plugin-xjyl/releases/download/v3.5.8/GF-plugin-xjyl-v3.5.8.zip",
+      "sha256": "a4776540734dc8bf390662fe18eb7381698600ba2f3c18751dde062470050ce1",
+      "update_notes": "从钙妻插件迁移刷屏检测、入群验证、禁发/违禁管理、入群审核、进退通知、禁言查询、黑白名单等 8 项群管功能；新增菜单常驻「AI 工具推荐」面板与老版 B 站卡片样式群级开关；所有视频解析入口统一走新版解析，修复 AI 工具推荐海报比例变形与带标题解析落到老版等问题。"
     },
     {
-      "title": "HTML渲染服务插件",
-      "version": "1.5.0",
-      "plugin_id": "kakake-plugin-puppeteer",
-      "name": "AQiaoYo",
-      "type": "野生",
-      "min_kakake": "0.5.0",
-      "homepage": "https://github.com/AQiaoYo/napcat-plugin-puppeteer",
-      "summary": "直接接的仓库地址，上传者不是仓库作者本人，如有侵权请联系下架",
-      "description": "直接接的仓库地址，上传者不是仓库作者本人，如有侵权请联系下架",
-      "tags": ["工具"],
-      "download": "https://github.com/AQiaoYo/napcat-plugin-puppeteer/releases/download/v1.5.0/napcat-plugin-puppeteer.zip",
-      "sha256": "eed1e11d1e120bfffc811a14f77354396340f886e18e6f5ae7d75e6a11618630"
+      "title": "Puppeteer 渲染服务",
+      "version": "1.1.1",
+      "plugin_id": "kz-plugin-puppeteer",
+      "name": "tc-404",
+      "type": "扩展",
+      "min_kakake": "0.6.11",
+      "homepage": "https://github.com/tc-404/kz-plugin-puppeteer",
+      "summary": "咔咔珂扩展插件：HTML / 模板 / URL 截图渲染服务，复用咔咔珂「渲染工具」托管的 Chrome / Chromium，提供 HTTP API 与网页后台。仅支持 Windows / Linux 桌面版咔咔珂，不支持 Android 版咔咔珂。",
+      "description": "咔咔珂扩展插件（kz-plugin-puppeteer），不绑定任何聊天连接、不接收消息，只提供本机截图渲染 API 与网页后台。⚠️ 仅支持 Windows / Linux 桌面版咔咔珂，不支持 Android 版咔咔珂。支持 URL、HTML 字符串、本地 file:// 文件与 {{key}} 占位符模板渲染，可元素截图 / 整页 / 像素分页，输出 PNG / JPEG / WebP，支持透明背景与并发控制。浏览器按优先级自动选择：远程浏览器 WebSocket → 自定义路径 → 咔咔珂托管浏览器（Chrome / Chromium）→ 系统已安装浏览器；插件后台内置浏览器安装器，也可在控制台「渲染工具 → 浏览器环境」安装。后台地址 /plugin/kz-plugin-puppeteer/page/admin，数据目录 data/kz-plugin-puppeteer/。对外提供 /plugin/kz-plugin-puppeteer/api/ 下的 info、status、screenshot、render 等接口，其它扩展插件也可通过 ctx.getPluginExports('kz-plugin-puppeteer') 直接调用。由原 NapCat 插件 napcat-plugin-puppeteer 改造适配，MIT License。",
+      "tags": ["工具", "渲染", "扩展"],
+      "download": "https://github.com/tc-404/kz-plugin-puppeteer/releases/download/1.1.1/kz-plugin-puppeteer-v1.1.1.zip",
+      "sha256": "154b6ed565c3639565ed4eaa805e25f623879c88444438f971d30a4c9f3e8f78"
     },
     {
       "title": "双生插件例子 - 视频解析",
@@ -302,7 +302,7 @@
     },
     {
       "title": "kzt · QQ 官方机器人网页控制台",
-      "version": "1.8.5",
+      "version": "1.8.7",
       "plugin_id": "GF-kzt",
       "name": "3671656786",
       "type": "官方",
@@ -311,9 +311,9 @@
       "summary": "kzt · QQ 官方机器人网页控制台【插件内带自动更新】",
       "description": "kzt（插件 ID GF-kzt）是一个运行在 咔咔珂（kakake） 上的 QQ 官方机器人网页控制台插件： 不响应任何聊天指令，只负责记录消息、提供统计，并在控制台里给出可视化管理界面。",
       "tags": ["工具"],
-      "download": "https://github.com/3671656786/GF-kzt/releases/download/v1.8.5/GF-kzt-1.8.5.zip",
-      "sha256": "c0ab25e22c967f2a1d7999fb9e29bcaf1aef0bd2deafe1a3656a6bfa2bf1013f",
-      "update_notes": "跨平台适配：磁盘与虚拟路径统一走 node:path、日志换行统一；移除 Sharp 自动安装链路，改为检测宿主 Sharp 并可选缩略渲染；homepage 清理（含 1.8.4、1.8.5）。"
+      "download": "https://github.com/3671656786/GF-kzt/releases/download/v1.8.7/GF-kzt-1.8.7.zip",
+      "sha256": "c886f472c58d5cb3a84bdcc02acc1efe2fb718f9695ea045b0574f9567d21c0e",
+      "update_notes": "网页控制台新增 6 套内置主题（极光青绿 / 温暖纸张 / 深海夜航 / 晨雾青竹 / 极简石墨 / 暮色暖橙）并适配平板与手机；修复宿主已安装 Sharp 但控制台检测不到的问题，改为沿 node_modules 链解析加载并显示 Sharp / libvips 版本。"
     },
     {
       "title": "GitHub 仓库解析",
